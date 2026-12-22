@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六十甲子 · 飞遁九宫</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2c261c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="飞遁九宫">
+<style>
+/* SECTION: base */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 460px at 50% -8%, #fffdf7 0%, rgba(255,253,247,0) 62%),
+    #f2ece1;
+  color:#221e18;
+  -webkit-font-smoothing:antialiased;
+  padding:20px 12px 44px;
+  line-height:1.5;
+}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:11px}
+.serif{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif}
+
+/* SECTION: header */
+.hd{text-align:center;padding:2px 0 4px}
+.hd h1{
+  margin:0;font-size:clamp(20px,5.4vw,26px);font-weight:600;
+  letter-spacing:.16em;color:#2a2419;
+}
+.hd p{margin:7px 0 0;font-size:11.5px;letter-spacing:.12em;color:#8d8271}
+
+/* SECTION: panel */
+.panel{
+  background:#fbf8f1;border:1px solid rgba(34,30,24,.1);
+  border-radius:14px;padding:12px;box-shadow:0 1px 2px rgba(60,45,20,.05);
+}
+
+/* SECTION: per row & slot mode */
+.seg-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg-row .seg{flex:1;min-width:150px}
+.seg-who{
+  font-size:10.5px;color:#9c2f24;border:1px solid rgba(156,47,36,.3);
+  border-radius:5px;padding:2px 6px;letter-spacing:.06em;white-space:nowrap;
+}
+.per-row{display:flex;align-items:center;gap:3px;background:#efe7d9;padding:3px;border-radius:9px}
+.per-row .pr-label{font-size:10px;color:#7b7362;letter-spacing:.06em;padding:0 3px}
+.pr-btn{
+  min-width:28px;min-height:26px;border:0;background:transparent;border-radius:6px;
+  font-family:inherit;font-size:11.5px;color:#5c5445;cursor:pointer;
+}
+.pr-btn.is-on{background:#2c261c;color:#f7f0e0}
+.slot-md{
+  font-size:9px;font-style:normal;letter-spacing:.04em;line-height:1;
+  padding:1px 4px;border-radius:4px;background:#efe7d9;color:#7b7362;
+}
+.slot-md.rev{background:#9c2f24;color:#fff6ec}
+
+/* SECTION: shensha */
+.mk{
+  font-style:normal;font-weight:700;padding:0 2px;border-radius:3px;
+  color:#fff;letter-spacing:0;line-height:1.25;
+}
+.mk-gui{background:#9c2f24}
+.mk-lu{background:#3f6b4a}
+.mk-ma{background:#8b6b32}
+.mk-sui{background:#7a4a78}
+.mk-tian{background:#39688c}
+.mk-yue{background:#a4632a}
+.ss-hd{font-size:11.5px;letter-spacing:.14em;color:#5c5445;margin-bottom:8px}
+.ss-list{display:flex;flex-wrap:wrap;gap:6px}
+.ss-item{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid rgba(34,30,24,.12);background:#fffdf8;border-radius:9px;
+  padding:5px 9px;font-size:11.5px;color:#5c5445;
+}
+.ss-item b{font-family:"Songti SC","STSong",serif;font-size:14px;color:#2c261c;letter-spacing:.04em}
+.ss-item .from{color:#a29885;font-size:10.5px}
+.ss-empty{font-size:11.5px;color:#a29885}
+
+.time-btn{
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;
+  min-height:40px;padding:0 12px;border-radius:10px;
+  border:1px solid rgba(156,47,36,.32);background:#fffdf8;color:#2c261c;
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  font-size:clamp(13px,3.4vw,16px);letter-spacing:.04em;cursor:pointer;
+}
+#timeBtnText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.time-caret{font-style:normal;color:#9c2f24;font-size:11px;margin-left:2px}
+.time-sheet-acts{display:flex;align-items:center;gap:6px}
+.sheet .t-tabs{width:100%;justify-content:space-between}
+.sheet .t-tabs .t-tab{flex:1;min-height:34px;font-size:13px}
+
+.slot-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.slot-col .slot{width:100%}
+.slot-col .vis{width:100%;justify-content:center;min-height:26px;padding:0 2px;font-size:10.5px;letter-spacing:.02em}
+.panel .time-hd{margin-bottom:0}
+.time-hd .time-btn{flex:1;justify-content:center;min-width:0}
+
+.slots-panel{padding:9px 10px}
+.slots-panel .slots-hd{margin-bottom:6px}
+.slots-panel .slot-row{gap:4px}
+.slots-panel .slot{min-height:46px;padding:4px 1px;gap:3px;border-radius:9px}
+.slots-panel .slot-v{font-size:14px}
+.slots-panel .slot-col{gap:3px}
+.slots-panel .slot-col .vis{min-height:22px;font-size:10px}
+.slots-panel .seg-row{margin-top:7px}
+.slots-panel .seg-btn{min-height:34px;font-size:13px}
+
+/* SECTION: time panel */
+.time-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.time-title{font-size:11.5px;letter-spacing:.14em;color:#5c5445}
+.t-tabs{display:flex;gap:4px;background:#efe7d9;padding:3px;border-radius:9px}
+.t-tab{
+  min-height:30px;padding:0 11px;border:0;border-radius:7px;background:transparent;
+  color:#5c5445;font-family:inherit;font-size:11.5px;letter-spacing:.06em;cursor:pointer;
+  transition:background-color .16s ease,color .16s ease;
+}
+.t-tab.is-on{background:#2c261c;color:#f7f0e0}
+.t-pane{display:none;gap:6px;flex-wrap:wrap}
+.cols4{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cols4.is-on{display:grid}
+.hd-right{display:flex;align-items:center;gap:6px}
+.pi-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;
+  grid-column:span 4}
+.pi-row .lb{margin-right:1px}
+.t-pane.is-on{display:flex}
+.t-field{display:flex;align-items:center;gap:5px;flex:1 1 122px;min-width:0}
+.t-field label{font-size:10.5px;color:#9a8f7c;letter-spacing:.04em;flex:none}
+.t-pane input,.t-pane select{
+  flex:1;min-width:0;font-size:16px;font-family:inherit;padding:9px 9px;
+  border-radius:9px;border:1px solid rgba(34,30,24,.16);background:#fffdf8;color:#221e18;
+}
+.t-pane select{font-size:15px}
+.t-pane input:focus,.t-pane select:focus{outline:2px solid rgba(156,47,36,.35);outline-offset:1px}
+.t-now{
+  flex:none;min-height:42px;padding:0 13px;border-radius:9px;
+  border:1px solid rgba(156,47,36,.34);background:transparent;color:#9c2f24;
+  font-family:inherit;font-size:12.5px;letter-spacing:.06em;cursor:pointer;
+}
+.t-now:active{background:#9c2f24;color:#fff8ef}
+.t-out{
+  margin-top:10px;padding-top:9px;border-top:1px dashed rgba(34,30,24,.12);
+  font-size:12.5px;color:#4b4436;line-height:1.9;
+}
+.t-out b{font-family:"Songti SC","STSong",serif;font-size:15px;color:#9c2f24;letter-spacing:.04em}
+.t-out .sub{display:block;color:#8d8271;font-size:11px;letter-spacing:.02em}
+.t-alt{margin-top:5px;font-size:11px;color:#8d8271;line-height:2}
+.t-alt button{
+  min-height:26px;padding:0 8px;margin-left:4px;border-radius:999px;
+  border:1px solid rgba(34,30,24,.16);background:transparent;color:#5c5445;
+  font-family:inherit;font-size:10.5px;cursor:pointer;
+}
+
+/* SECTION: slot bar */
+.slots-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.slots-title{font-size:11.5px;letter-spacing:.14em;color:#5c5445}
+.slots-hint{font-size:10.5px;color:#b0a693;letter-spacing:.04em}
+.slot-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.slot{
+  min-width:0;min-height:56px;border-radius:11px;
+  border:1px solid rgba(34,30,24,.13);background:#fffdf8;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  cursor:pointer;font-family:inherit;padding:6px 2px;
+  transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+}
+.slot-v{
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  font-size:15px;font-weight:600;color:#2c261c;letter-spacing:.04em;line-height:1.15;
+}
+.slot.is-on{border-color:currentColor;background:#fff;box-shadow:inset 0 0 0 1px currentColor}
+.slot.is-on .slot-v{color:#2a2419}
+.slot-natal{color:#7a4a78}
+.slot-year{color:#39688c}
+.slot-month{color:#a4342a}
+.slot-day{color:#8b6b32}
+.slot-hour{color:#3f6b4a}
+
+/* SECTION: layer badge */
+.lb{
+  flex:none;width:15px;height:15px;border-radius:4px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;line-height:1;color:#fff;font-style:normal;
+  letter-spacing:0;font-family:inherit;
+}
+.lb-natal{background:#7a4a78}
+.lb-year{background:#39688c}
+.lb-month{background:#a4342a}
+.lb-day{background:#8b6b32}
+.lb-hour{background:#3f6b4a}
+
+/* SECTION: visibility toggles */
+@media (max-width:380px){
+  .vis{font-size:10.5px;padding:0 6px;min-height:28px;gap:3px}
+  .vis-row{gap:4px}
+}
+.vis-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;
+  padding-top:9px;border-top:1px dashed rgba(34,30,24,.12)}
+.vis{
+  display:inline-flex;align-items:center;gap:4px;
+  min-height:30px;padding:0 9px;border-radius:999px;
+  border:1px solid rgba(34,30,24,.14);background:#fffdf8;
+  font-family:inherit;font-size:11.5px;color:#4b4436;cursor:pointer;
+  transition:opacity .15s ease,background-color .15s ease;
+}
+.vis.is-off{opacity:.38;background:transparent}
+
+/* SECTION: picker sheet */
+.mask{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(28,24,18,.44)}
+.mask[hidden]{display:none}
+.sheet{
+  width:100%;max-width:920px;background:#fbf8f1;border-radius:16px 16px 0 0;
+  max-height:78vh;display:flex;flex-direction:column;
+  box-shadow:0 -8px 30px rgba(30,22,10,.28);padding-bottom:12px;
+}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:13px 14px 10px;border-bottom:1px solid rgba(34,30,24,.1)}
+.sheet-hd b{font-size:13px;letter-spacing:.1em;color:#3b352a;font-weight:600;
+  display:flex;align-items:center;gap:6px}
+.sheet-x{
+  min-height:32px;padding:0 12px;border-radius:999px;flex:none;
+  border:1px solid rgba(34,30,24,.16);background:transparent;color:#5c5445;
+  font-family:inherit;font-size:12.5px;letter-spacing:.06em;cursor:pointer;
+}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:11px 12px 6px;display:flex;flex-direction:column;gap:10px}
+.pk-preview{display:flex;align-items:baseline;gap:8px;padding:10px 2px 11px;flex-wrap:wrap;border-bottom:1px dashed rgba(34,30,24,.12)}
+.pk-preview b{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:21px;color:#2c261c;letter-spacing:.1em;line-height:1.1}
+.pk-preview span{font-size:11.5px;color:#8d8271;letter-spacing:.04em}
+.pk-preview .warn{color:#a4342a}
+.pk-sec{padding-top:11px}
+.pk-hd{font-size:10px;color:#9a8f7c;letter-spacing:.2em;margin-bottom:5px}
+.pk-grid{display:grid;gap:5px}
+.pk-stems{grid-template-columns:repeat(5,1fr)}
+.pk-branches{grid-template-columns:repeat(6,1fr)}
+.pk-btn{
+  min-height:40px;border-radius:8px;border:1px solid rgba(34,30,24,.12);
+  background:#fffdf8;color:#2c261c;cursor:pointer;padding:0;
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  font-size:14px;letter-spacing:.02em;
+  display:flex;align-items:center;justify-content:center;
+  transition:background-color .14s ease,color .14s ease,border-color .14s ease;
+}
+.pk-btn.is-on{background:#2c261c;border-color:#2c261c;color:#f7f0e0}
+.pk-btn.is-dead{opacity:.22;pointer-events:none}
+
+/* SECTION: mode switch */
+.seg{display:flex;gap:5px;background:#efe7d9;padding:4px;border-radius:11px}
+.seg-btn{
+  flex:1;min-height:38px;border:0;background:transparent;border-radius:8px;
+  font-family:inherit;font-size:14px;letter-spacing:.14em;color:#5c5445;
+  cursor:pointer;transition:background-color .18s ease,color .18s ease;
+}
+.seg-btn.is-on{background:#2c261c;color:#f7f0e0;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+
+/* SECTION: order line */
+.order-row{display:flex;align-items:flex-start;gap:8px;margin-top:10px}
+.orderline{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.ol-label{
+  font-size:10.5px;color:#9c2f24;letter-spacing:.1em;
+  border:1px solid rgba(156,47,36,.3);border-radius:5px;padding:1px 5px;flex:none;
+}
+#orderText{
+  font-size:11.5px;line-height:1.8;color:#6b6353;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;word-break:break-word;
+}
+.mini{
+  flex:none;min-height:30px;padding:0 10px;border-radius:999px;
+  border:1px solid rgba(156,47,36,.34);background:transparent;color:#9c2f24;
+  font-family:inherit;font-size:11.5px;letter-spacing:.06em;cursor:pointer;
+  transition:background-color .18s ease,color .18s ease;
+}
+.mini:active{background:#9c2f24;color:#fff8ef}
+.mini[disabled]{opacity:.45}
+
+/* SECTION: plate */
+.plate{
+  position:relative;background:#fffdf6;border:1px solid rgba(34,30,24,.16);
+  border-radius:14px;padding:11px 12px;text-align:center;
+  box-shadow:0 1px 2px rgba(60,45,20,.05);
+}
+.plate::after{
+  content:"";position:absolute;inset:4px;border:1px solid rgba(139,107,50,.2);
+  border-radius:10px;pointer-events:none;
+}
+.plate-l1{
+  font-size:clamp(14px,4vw,18px);letter-spacing:.06em;color:#241f17;line-height:1.75;
+  font-weight:600;
+}
+.plate-l1 .sep{color:#c3b8a2;font-weight:400;margin:0 3px}
+.plate-l2{margin-top:3px;font-size:11px;color:#8d8271;letter-spacing:.03em;line-height:1.85}
+.plate-l3{
+  margin-top:7px;padding-top:7px;border-top:1px dashed rgba(34,30,24,.13);
+  font-size:11.5px;color:#5c5445;letter-spacing:.02em;line-height:1.9;
+}
+.plate-l3 b{font-family:"Songti SC","STSong",serif;color:#9c2f24;font-weight:600}
+.plate-l3 .dot{color:#c3b8a2;margin:0 4px}
+
+/* SECTION: grid */
+.grid{
+  display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;
+  background:#fbf8f1;border:1px solid rgba(34,30,24,.16);
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(80,60,25,.06);
+}
+.grid.hide-natal .layer-natal{display:none}
+.grid.hide-year .layer-year{display:none}
+.grid.hide-month .layer-month{display:none}
+.grid.hide-day .layer-day{display:none}
+.grid.hide-hour .layer-hour{display:none}
+.cell{
+  position:relative;min-width:0;padding:7px 5px 16px;
+  display:flex;flex-direction:column;gap:5px;
+  border-right:1px solid rgba(34,30,24,.11);
+  border-bottom:1px solid rgba(34,30,24,.11);
+  background:#fbf8f1;
+  transition:background-color .28s ease,box-shadow .28s ease;
+}
+.cell:nth-child(3n){border-right:0}
+.cell:nth-child(n+7){border-bottom:0}
+.cell-center{background:#f6efdf}
+.cell-top{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:0 2px}
+.tri{
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  font-size:clamp(14px,3.6vw,19px);font-weight:700;color:#241f17;letter-spacing:.05em;line-height:1;
+}
+.num{
+  flex:none;width:18px;height:18px;border-radius:50%;
+  border:1px solid rgba(139,107,50,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:700;color:#8b6b32;font-variant-numeric:tabular-nums;
+}
+.cell-layers{display:flex;flex-direction:column;gap:5px;min-width:0}
+.layer{display:flex;gap:4px;align-items:flex-start;min-width:0}
+.lbody{display:grid;grid-template-columns:repeat(var(--per-row,4),minmax(0,1fr));gap:3px 1px;min-width:0;flex:1}
+.jz{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  color:#3a3428;padding:2px 0 3px;border-radius:5px;min-width:0;
+  transition:background-color .2s ease,color .2s ease;
+}
+.jz-g,.jz-z{
+  font-size:clamp(12px,3.4vw,19px);
+  font-weight:700;line-height:1.06;letter-spacing:0;
+}
+.jz-rnd{
+  font-style:normal;font-weight:700;line-height:1.2;margin-top:1px;
+  font-size:clamp(10px,2.6vw,14px);color:#9a8f7c;
+}
+.jz-mk{
+  display:flex;justify-content:center;gap:1px;min-height:1em;
+  font-style:normal;font-weight:700;line-height:1.2;
+  font-size:clamp(9px,2.3vw,12px);
+}
+.jz.is-pick{background:#9c2f24;color:#fff6ec}
+.jz.is-pick .jz-g,.jz.is-pick .jz-z{color:#fff6ec}
+.jz.is-pick .jz-rnd{color:#ffdcce}
+
+.seq{position:absolute;right:5px;bottom:3px;font-size:9px;color:rgba(34,30,24,.3);line-height:1}
+.cell.is-fly{background:#f8eeda;box-shadow:inset 0 0 0 2px rgba(139,107,50,.6)}
+
+/* SECTION: detail */
+.detail{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.d-left{min-width:0}
+.d-no{font-size:10.5px;color:#9a8f7c;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.d-name{
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  font-size:clamp(25px,7.6vw,32px);font-weight:600;letter-spacing:.1em;
+  line-height:1.15;margin:2px 0 0;color:#241f17;
+}
+.d-right{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;color:#5c5445;background:#efe7d9;border-radius:20px;
+  padding:3px 8px;white-space:nowrap;letter-spacing:.02em;
+}
+
+/* SECTION: picker */
+.picker{display:flex;align-items:center;gap:9px}
+.nav{
+  flex:none;width:42px;height:42px;border-radius:11px;border:1px solid rgba(34,30,24,.14);
+  background:#fbf8f1;color:#2c261c;font-size:17px;font-family:inherit;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:background-color .15s ease;
+}
+.nav:active{background:#efe7d9}
+.range-wrap{flex:1;min-width:0}
+input[type=range]{width:100%;height:32px;margin:0;display:block;accent-color:#9c2f24;background:transparent;cursor:pointer}
+.range-scale{
+  display:flex;justify-content:space-between;gap:6px;
+  font-size:10px;color:#9a8f7c;letter-spacing:.04em;margin-top:-2px;
+  font-variant-numeric:tabular-nums;
+}
+
+
+/* SECTION: overview */
+details.panel{padding:12px}
+summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+  min-height:28px;font-size:13px;letter-spacing:.1em;color:#3b352a;gap:8px;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"展开";font-size:10.5px;color:#9a8f7c;letter-spacing:.06em}
+details[open] summary::after{content:"收起"}
+.ov-head,.ov-row{display:grid;grid-template-columns:40px repeat(5,1fr);gap:3px;align-items:center}
+.ov-head{margin:11px 0 5px;font-size:9.5px;color:#9a8f7c;letter-spacing:.1em;text-align:center}
+.ov-head span:first-child{text-align:left}
+.ov-list{display:flex;flex-direction:column;gap:3px;max-height:340px;overflow-y:auto;padding-right:2px}
+.ov-row{border-radius:7px;padding:3px 2px;cursor:pointer;transition:background-color .14s ease}
+.ov-row:hover{background:#f4eee2}
+.ov-row.is-on{background:#fdf2ed;box-shadow:inset 0 0 0 1px rgba(156,47,36,.4)}
+.ov-jz{font-family:"Songti SC","STSong",serif;font-size:12.5px;color:#2c261c;letter-spacing:.02em}
+.ovp{
+  font-size:10.5px;text-align:center;border-radius:5px;padding:2px 0;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.ovp-natal{color:#7a4a78;background:rgba(122,74,120,.12)}
+.ovp-year{color:#39688c;background:rgba(57,104,140,.1)}
+.ovp-month{color:#a4342a;background:rgba(164,52,42,.1)}
+.ovp-day{color:#8b6b32;background:rgba(139,107,50,.12)}
+.ovp-hour{color:#3f6b4a;background:rgba(63,107,74,.1)}
+
+/* SECTION: notes */
+.notes p{margin:0 0 7px;font-size:12px;line-height:1.85;color:#6b6353;letter-spacing:.02em}
+.notes p:last-child{margin-bottom:0}
+.notes strong{color:#3b352a;font-weight:600}
+.notes .k{font-family:"Songti SC","STSong",serif;color:#2c261c;font-weight:600}
+.foot{text-align:center;font-size:10px;color:#b0a693;letter-spacing:.1em;padding:4px 0 2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- SECTION: header -->
+  <header class="hd">
+    <h1 class="serif">六十甲子 · 飞遁九宫</h1>
+    <p>年月日时四局同盘 · 依洛书数顺逆飞布</p>
+  </header>
+
+  <!-- SECTION: time -->
+  <section class="panel">
+    <div class="time-hd">
+      <span class="time-title">起课时间</span>
+      <button class="time-btn" id="timeBtn" type="button">
+        <span id="timeBtnText">—</span>
+        <i class="time-caret">▾</i>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION: slots -->
+  <section class="panel slots-panel">
+    <div class="slots-hd">
+      <span class="slots-title">五局入中</span>
+      <span class="slots-hint">点按换干支</span>
+    </div>
+    <div class="slot-row" id="slotRow">
+      <div class="slot-col">
+        <button class="slot slot-natal" data-slot="0" type="button">
+          <i class="lb lb-natal">本</i><span class="slot-v">甲子</span>
+        </button>
+        <button class="vis" data-vis="0" type="button">本命</button>
+      </div>
+      <div class="slot-col">
+        <button class="slot slot-year" data-slot="1" type="button">
+          <i class="lb lb-year">年</i><span class="slot-v">甲子</span>
+        </button>
+        <button class="vis" data-vis="1" type="button">年局</button>
+      </div>
+      <div class="slot-col">
+        <button class="slot slot-month" data-slot="2" type="button">
+          <i class="lb lb-month">月</i><span class="slot-v">甲子</span>
+        </button>
+        <button class="vis" data-vis="2" type="button">月局</button>
+      </div>
+      <div class="slot-col">
+        <button class="slot slot-day" data-slot="3" type="button">
+          <i class="lb lb-day">日</i><span class="slot-v">甲子</span>
+        </button>
+        <button class="vis" data-vis="3" type="button">日局</button>
+      </div>
+      <div class="slot-col">
+        <button class="slot slot-hour" data-slot="4" type="button">
+          <i class="lb lb-hour">时</i><span class="slot-v">甲子</span>
+        </button>
+        <button class="vis" data-vis="4" type="button">时局</button>
+      </div>
+    </div>
+    <div class="seg-row">
+      <span class="seg-who" id="segWho">月局</span>
+      <div class="seg" id="modeSeg">
+        <button class="seg-btn is-on" data-mode="forward" type="button">顺 飞</button>
+        <button class="seg-btn" data-mode="reverse" type="button">逆 飞</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: grid -->
+  <section class="grid" id="grid">
+    <div class="cell" data-palace="4">
+      <div class="cell-top"><span class="tri">巽</span><span class="num">4</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="9">
+      <div class="cell-top"><span class="tri">离</span><span class="num">9</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="2">
+      <div class="cell-top"><span class="tri">坤</span><span class="num">2</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="3">
+      <div class="cell-top"><span class="tri">震</span><span class="num">3</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell cell-center" data-palace="5">
+      <div class="cell-top"><span class="tri">中</span><span class="num">5</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="7">
+      <div class="cell-top"><span class="tri">兑</span><span class="num">7</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="8">
+      <div class="cell-top"><span class="tri">艮</span><span class="num">8</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="1">
+      <div class="cell-top"><span class="tri">坎</span><span class="num">1</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+    <div class="cell" data-palace="6">
+      <div class="cell-top"><span class="tri">乾</span><span class="num">6</span></div>
+      <div class="cell-layers"></div>
+      <span class="seq"></span>
+    </div>
+  </section>
+
+  <!-- SECTION: shensha -->
+  <section class="panel">
+    <div class="ss-hd">本命贵人禄马 · 岁天月德（五局同标）</div>
+    <div class="ss-list" id="ssList"></div>
+  </section>
+
+  <!-- SECTION: layout controls -->
+  <section class="panel">
+    <div class="seg-row">
+      <div class="per-row" id="perRowSeg">
+        <span class="pr-label">每排</span>
+        <button class="pr-btn" data-per="1" type="button">1</button>
+        <button class="pr-btn" data-per="2" type="button">2</button>
+        <button class="pr-btn" data-per="3" type="button">3</button>
+        <button class="pr-btn" data-per="4" type="button">4</button>
+        <button class="pr-btn" data-per="5" type="button">5</button>
+        <button class="pr-btn" data-per="6" type="button">6</button>
+      </div>
+    </div>
+    <div class="order-row">
+      <div class="orderline">
+        <span class="ol-label">飞序</span>
+        <span id="orderText"></span>
+      </div>
+      <button class="mini" id="demoBtn" type="button">演示</button>
+    </div>
+  </section>
+
+  <!-- SECTION: detail -->
+  <section class="panel detail">
+    <div class="d-left">
+      <div class="d-no" id="detailNo">六十甲子 · 第 1 位</div>
+      <div class="d-name serif" id="detailName">甲子</div>
+    </div>
+    <div class="d-right" id="detailTags"></div>
+  </section>
+
+  <!-- SECTION: picker -->
+  <section class="panel">
+    <div class="picker">
+      <button class="nav" id="prevBtn" type="button" aria-label="上一个甲子">‹</button>
+      <div class="range-wrap">
+        <input type="range" id="seqRange" min="1" max="60" step="1" value="1" aria-label="甲子序位">
+        <div class="range-scale"><span>甲子</span><span id="rangeHint">第 1 位</span><span>癸亥</span></div>
+      </div>
+      <button class="nav" id="nextBtn" type="button" aria-label="下一个甲子">›</button>
+    </div>
+  </section>
+
+  <!-- SECTION: overview -->
+  <details class="panel">
+    <summary>六十甲子四局落宫全览</summary>
+    <div class="ov-head">
+      <span>干支</span><span>本</span><span>年</span><span>月</span><span>日</span><span>时</span>
+    </div>
+    <div class="ov-list" id="overview"></div>
+  </details>
+
+  <!-- SECTION: notes -->
+  <section class="panel notes">
+    <p><strong>五局</strong>　本命与年、月、日、时各取一位干支入中宫，干支须阴阳同类方成；五局同布一盘，每宫分列五行甲子。</p>
+    <p><strong>排列</strong>　每宫以该局飞至本宫的第一位干支为首，其后按飞布次序依次排列，故中宫首字即入中宫之干支。</p>
+    <p><strong>轮次</strong>　自入中宫起飞满九宫为一轮，标①；复归中宫为第二轮，标②，依此类推。六十甲子共飞六轮半，末轮止于第六位。</p>
+    <p><strong>起课</strong>　顶部时间可按公历、阴历、四柱三种方式给定，默认取当下年月日时；四柱既出，年月日时四局即各以其干支入中宫，本命一局另择，初载时取年柱。</p>
+    <p><strong>顺飞</strong>　<span class="k">中五 → 乾六 → 兑七 → 艮八 → 离九 → 坎一 → 坤二 → 震三 → 巽四</span></p>
+    <p><strong>逆飞</strong>　<span class="k">中五 → 巽四 → 震三 → 坤二 → 坎一 → 离九 → 艮八 → 兑七 → 乾六</span></p>
+    <p><strong>接续</strong>　六十不能被九整除，癸亥布完复接甲子，接续处跳越六格，并非无缝相连。</p>
+  </section>
+
+  <div class="foot">依洛书九宫推演 · 仅供研习参考</div>
+
+</main>
+
+<!-- SECTION: time sheet markup -->
+<div class="mask" id="timeMask" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="选择起课时间">
+    <div class="sheet-hd">
+      <b>起课时间</b>
+      <div class="time-sheet-acts">
+        <button class="t-now" id="nowBtn" type="button">此刻</button>
+        <button class="sheet-x" id="timeX" type="button">完成</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="timeBody">
+    <div class="t-tabs" id="tTabs">
+          <button class="t-tab is-on" data-tab="solar" type="button">公历</button>
+          <button class="t-tab" data-tab="lunar" type="button">阴历</button>
+          <button class="t-tab" data-tab="pillars" type="button">四柱</button>
+        </div>
+    <div class="t-pane cols4 is-on" data-pane="solar" id="paneSolar">
+      <div class="t-field"><label>年</label><select id="sYear"></select></div>
+      <div class="t-field"><label>月</label><select id="sMonth"></select></div>
+      <div class="t-field"><label>日</label><select id="sDay"></select></div>
+      <div class="t-field"><label>时</label><select id="sHour"></select></div>
+    </div>
+
+    <div class="t-pane cols4" data-pane="lunar" id="paneLunar">
+      <div class="t-field"><label>年</label><select id="luYear"></select></div>
+      <div class="t-field"><label>月</label><select id="luMonth"></select></div>
+      <div class="t-field"><label>日</label><select id="luDay"></select></div>
+      <div class="t-field"><label>时</label><select id="luHour"></select></div>
+    </div>
+
+    <div class="t-pane cols4" data-pane="pillars" id="panePillars">
+      <div class="pi-row">
+        <i class="lb lb-year">年</i>
+        <div class="t-field"><label>干</label><select id="pYStem"></select></div>
+        <div class="t-field"><label>支</label><select id="pYBranch"></select></div>
+      </div>
+      <div class="pi-row">
+        <i class="lb lb-month">月</i>
+        <div class="t-field"><label>干</label><select id="pMStem"></select></div>
+        <div class="t-field"><label>支</label><select id="pMBranch"></select></div>
+      </div>
+      <div class="pi-row">
+        <i class="lb lb-day">日</i>
+        <div class="t-field"><label>干</label><select id="pDStem"></select></div>
+        <div class="t-field"><label>支</label><select id="pDBranch"></select></div>
+      </div>
+      <div class="pi-row">
+        <i class="lb lb-hour">时</i>
+        <div class="t-field"><label>干</label><select id="pHStem"></select></div>
+        <div class="t-field"><label>支</label><select id="pHBranch"></select></div>
+      </div>
+    </div>
+
+    </div>
+    <div class="t-out" id="tOut"></div>
+  </div>
+</div>
+
+<!-- SECTION: picker sheet markup -->
+<div class="mask" id="mask" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="选择入中干支">
+    <div class="sheet-hd">
+      <b id="sheetTitle">选一个甲子入中宫</b>
+      <button class="sheet-x" id="sheetX" type="button">关闭</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+/* SECTION: cal data */
+var CAL_EPOCH=2415051;
+var CAL_Y0=1900;
+var CAL_LUNAR="2t4u6t8taucteuguhtiukumtou|2t4u6t8taucteugtiukumuot|2u4t6u8tatcuetguitkumuou|2t4u6t8uatbtcuetgtiukumtou|2u4u6t8uatcteugtitkumuot|2u4u6t8uauctetguitkumtou|2t4u6u8t9uatcuetguitkumtou|2t4u6t8uatcueugtiuktmuot|2u4t6t8uaucteugtiukumtou|2t4u5t6t8uatcuetguiukumtou|2t4u6t8taucteugtiukumuot|2u4t6u8tatcudtetguiuktmuou|2u4t6u8tatcuetgtiukumtou|2u4u6t8uatcteugtitkumtou|2u4u6t8uatbucteugtitkumtou|2u4t6u8uatcuetguitkumtot|2u4u6t8uatcueugtiuktmuot|2u4t5t6u8taucuetguiuktmuot|2u4t6t8uatcuetguiuktmuou|2t4u6t8tauctetfuguitkumuou|2t4u6t8tauctetguitkumuou|2u4t6u8tatcuetgtiuktmuou|2u4t6u8uatbtcuetgtiuktmuou|2t4u6u8taucteugtitkumtou|2t4u6u8taucuetguitkumtot|2u4t6u8t9uaucteuguitkumtou|2t4t6u8taucteuguitkumuot|2u4t6t8uatcuetguitkumuou|2t4u5t6t8uatcteugtiukumuou|2t4u6t8tauctetguitkumuou|2t4u6u8tatcudtetguitkumuot|2u4u6t8uatcuetgtiuktmuot|2u4u6u8taucteugtitkumtou|2t4u6u8taubucteugtiuktmtou|2t4u6t8uaucteugtiukumtou|2t4t6u8taucteuguitkumuot|2u4t6t7u8tatcueugtiukumuot|2u4t6t8uatcteugtiukumuot|2u4u6t8tauctetfugtiukumtou|2u4u6t8tauctetguitkumtou|2u4u6t8uatcuetgtiuktmuot|2u4u6t8uauctduetgtiuktmuot|2u4t6u8uatcuetguitkumtou|2t4u6t8uatcueugtiuktmuot|2u4t6u8t9uatcuetguiuktmuou|2t4t6u8tatcuetguiukumtou|2u4t6t8uatcteugtiukumtou|2u4u5t6t8uatcteugtiuktmuou|2u4t6u8tauctetguitkumtou|2u4t6u8uatcuetftguitkumtou|2t4u6u8taucuetgtiuktmuot|2u4t6u8uatcuetguitkumtou|2t4u6t8uatbucteuguitkumtou|2t4u6t8taucuetguiuktmuot|2u4t6u8tatcuetguiuktmuou|2t4u6t7u8tatcuetguitkumuou|2t4u6t8uatcteugtiuktmuou|2u4t6u8tauctetguhtiuktmuot|2u4u6u8tauctetguitkumtou|2t4u6u8taucteugtiuktmuot|2u4t6u8taucudteugtiuktmuot|2u4t6u8taucteuguitkumtou|2t4u6t8taucteuguitkumuot|2u4t6u8t9taucteugtiukumuot|2u4t6u8tatcuetguitkumuou|2t4u6t8uatcteugtitkumuot|2u4u6u7t8uatcteugtitkumuot|2u4u6t8uauctetguitkumtou|2t4u6t8uaucteuftguitkumtou|2t4u6t8uatcueugtiuktmuot|2u4t6t8uatcueugtiukumtou|2t4u6t8taubtcuetguiukumtou|2t4u6t8taucteugtiukumtou|2u4t6u8tatcuetgtiukumtou|2u4u6t8u9tatcuetgtiukumtou|2u4u6t8uatcteugtitkumtou|2u4u6t8uatcuetguhtitkumtou|2u4t6u8uatcuetguitkumtot|2u4t6u8uatcueugtiuktmuot|2u4t6t8uatcuduetguiuktmuot|2u4t6t8uatcuetguiuktmuou|2t4u6t8tauctetguiuktmuou|2u4t6u8t9tauctetguitkumuou|2u4t6u8tatcuetgtiuktmuou|2u4t6u8uatcteugtitkultmuou|2t4u6u8taucteugtitkumtou|2t4u6u8taucuetguitkumtot|2u4t6u8taucudteuguitkumtot|2u4t6u8taucteuguitkumuot|2u4t6t8uatcuetguitkumuou|2t4u6t8taubtcteugtiukumuou|2t4u6t8tauctetguitkumuou|2t4u6u8tatcuetgtiuktmuou|2t4u6u7t8uatcuetgtiuktmuot|2u4u6u8taucteugtitkumtou|2t4u6u8taucteuguhtitkumtou|2t4u6t8uaucteugtiukumtot|2u4t6u8taucteuguitkumuot|2u4t6t8uatbtcueugtiukumtou|2u4t6t8uatcteugtiukumuot|2u4u6t8tauctetguitkumuot|2u4u6t8u9tauctetguitkumtou|2u4u6t8uatcuetgtiuktmuot|2u4u6t8uaucteugtitkumtou|2t4u5t6u8uatcuetguitkumtou|2t4u6t8uatcueugtiuktmuot|2u4t6u8taucteuftguiuktmuou|2t4t6u8tatcuetguiukumtou|2u4t6t8uatcteugtiukumtou|2u4u6t8taubtcteugtiuktmuou|2u4t6u8tauctetguitkumtou|2u4t6u8uatcuetgtiuktmuot|2u4t6u8u9taucteugtiuktmuot|2u4t6u8taucuetguitkumtou|2t4u6t8uatcuetguiujtkumtou|2t4u6t8taucteuguiuktmuot|2u4t6u8tatcuetguiuktmuou|2t4u6t8uatctduetguitkumuou|2t4u6t8uatcteugtiuktmuou|2u4t6u8tauctetguitktmuou|2t4u6u8u9tauctetguitkumtou|2t4u6u8taucteugtiuktmuot|2u4t6u8taucuetguitkumtou|2t4u5t6t8uaucteuguitkumtou|2t4u6t8taucteuguitkumuot|2u4t6u8tatcudteugtiukumuot|2u4t6u8tatcuetgtiukumuot|2u4u6t8uatcteugtitkumuot|2u4u6u8taubtcteugtitkumuot|2u4u6t8uatcuetguitktmuou|2t4u6t8uaucteugtiuktmuot|2t4u6u7t8uatcueugtiuktmuot|2u4t6t8uatcueugtiukumtou|2t4u6t8taucteugtiukumuntou|2t4u6t8taucteugtiukumtou|2u4t6u8tatcuetgtiukumtou|2u4u6t8uatctduetgtiuktmuou|2u4u6t8uatcteugtitkumtou|2u4u6t8uatcuetguitktmuot|2u4u6t8uaubtcuetguitkumtot|2u4t6u8uatcuetguiuktmuot|2t4u6t8uatcueugtiukumtou|2t4u5t6t8uatcuetguiuktmuou|2t4u6t8tauctetguiuktmuou|2u4t6u8tatcuetftguitkumuou|2u4t6u8tatcuetgtiuktmuou|2u4t6u8taucteugtitkumtou|2u4t6u8uatbucteugtitkumtou|2t4u6u8taucuetguitktmuot|2u4t6u8taucuetguiuktmuot|2t4u6t7u8taucteuguitkumuot|2u4t6t8uatcteuguitkumuou|2t4u6t8tauctetguhtiukumuou|2t4u6t8tauctetguitkumuou|2t4u6u8tatcuetgtiuktmuou|2t4u6u8tauctduetgtiuktmuot|2u4u6u8taucteugtitkumtou|2t4u6u8taucteuguitktmuot|2u4t6u8t9uatcueugtiukumtot|2u4t6u8taucteugtiukumuot|2u4t6t8uatcteugtiukumuot|2u4u6t7t8uatcteugtiukumuot|2u4u6t8tauctetguitkumuot|2u4u6t8uatcuetftguitkumtou|2u4u6t8uatcuetgtiuktmuot|2u4u6t8uaucteugtitkumtou|2t4u6t8uaubtcuetguitkumtou|2t4u6t8uatcueugtiuktmuot|2u4t6u8tatcueugtiukumtou|2t4u6t8u9tatcuetguiukumtou|2t4u6t8uatcteugtiukumtou|2u4t6u8tauctetguhtiuktmuou|2u4t6u8tauctetguitkumtou|2u4t6u8uatcuetgtiuktmuot|2u4t6u8uatcudteugtiuktmuot|2u4t6u8taucuetguitkumtou|2t4u6t8uatcuetguiuktmuot|2u4t6u8t9taucteuguiuktmuot|2u4t6u8tatcuetguiuktmuou|2t4u6t8uatcteugtiuktmuou|2u4t6u7t8uatcteugtitkumuou|2t4u6u8tauctetguitktmuou|2t4u6u8uatcteuftguitktmuou|2t4u6u8taucteugtiuktmuot|2u4t6u8taucuetguitkumtou|2t4u6t8taubucteuguitkumtou|2t4u6t8taucteuguitkumuot|2u4t6u8tatcuetguitkumuou|2t4u6t8u9tatcuetgtiukumuot|2u4u6t8uatctetguitkumuot|2u4u6u8tauctetguhtitkumuot|2u4u6t8uatcuetguitktmuot|2u4u6t8uaucteugtiuktmuot|2t4u6u8tauctdueugtiuktmuot|2t4u6t8uatcueugtiukumtou|2t4u6t8taucteugtiukumuot|2u4t6u8t9tauctetguiukumtou|2u4t6u8tatcteugtiukumtou|2u4u6t8uatctetguitkumtou|2u4u5t6u8uatcteugtitkumtou|2u4u6t8uatcuetguitktmuot";
+
+var CAL_TERMS="062030kj0w0zd1f1ea011t80l289132nd1g32l0r3i71j3xl0g4dc124t51358n0a5og106481e6jn0j6zb0g7ek0k7u20d8941j8o4139311b9hk1j9we15|0671h0l10g0zj131ef181te0a28f0n2nj183330d3id1e3y3044di104tb0r595075om0n64e1a6k5076zh0a7f2087u80689a1a8oa0y937159i21g9wk10|06d1f0l70b101121el131tk0728l0g2o111339043ij123y81h4e00j4th0f59a1a5p40964k0m6ka1h6zm1a7f71j7ud1989g0z8og0h93d0z9i8159x20z|06j170ld0d1070v1f3141u11m2930e2o70p33e1m3j10p3ye194e6074tn0459g105p91m6520f6kg15704167fd177uj1589m0n8om0d93j0l9ie0z9x80k|071110li1l10d0o1f90o1u71f2981m2od0i33k163j70i3yk0s4ec004u41f59m0v5pf1d6580b6km1070a117fj147v10z8a40j8p4049410f9ik0p9xe0d|0670r0l01f0zj0f1ef0k1td1928e1l2nj0e332173id0e3y20v4dh1h4ta1f5940j5ol1964d1k6k40s6zg0l7f10t7u70j89a078o91d937049i20a9wk03|06d0d0l617101031el0e1tj1028k1g2o107338133ij083y80o4dn1c4tg1559a0f5p30w64j1f6ka0d6zm0g7f70e7ud0e89f1i8of1a93c1h9i8099x11h|06j0b0lc0u1061m1f21m1u10r2920w2o61i33e0h3j01h3ye034e50w4tm0m59f1n5p90h6510z6kg03704027fd087uj0289l1f8ol1093i1g9id1n9x71f|071010li0s10c1b1f81h1u70d2980r2oc1333k0b3j6123yj1m4eb0j4u40j59l1c5pf0e6570q6kl1k7091g7fi1m7v01e8a3108p30m9400y9ij179xd0x|066190l00a0zi0w1ee121td0028e0c2ni0t3311l3ic0u3y1184dh0d4ta05593175ol0064d0m6k3176zf1a7f0187u6178990m8o90d9360k9i10y9wj0j|06c110l51m1000r1ek0s1ti1k28k022o00m337193ii0j3y70u4dm1k4tf1c5990l5p21664i1l6k90r6zl0m7f60u7uc0l89f0b8oe1h93c0a9i70g9x10b|06i0k0lb1f1060a1f20k1u0122911i2o60433d0z3j0003yd0i4e4114tl0z59f045p80s650186kf0c7030d7fc0h7ui0e89k1m8ok1b93h1j9id079x61h|070070lh0t10b1h1f71j1u60k2970t2ob1c33j0c3j51b3yi1l4ea0r4u30g59k1k5pe0d656116kl01709057fi077v0068a21e8p21293n1c9ii1m9xc18|0651l0kn0j0zh161ed181tc0828d0h2nh0z331023ib0y3y01d4dg0d4t909592125ok0364c0f6k21c6ze167en1g7u5178980y8o80h9350z9i0159wi0y|06b160l50b0zn0t1ej111th1j28j0a2nn0l3361h3ih0k3y6114dl1n4te1j5980r5p11a64i056k80t6zk0w7f50x7ub0y89e0h8oe0b93b0k9i6119x00m|06h140la1n1050p1f10n1tn1c2901f2o50933c0s3in023yc0a4e3144tk0t59e075p70q64n1b6ke0e7020h7fb0n7uh0k89k098oj1l93h0d9ic0n9x60f|06n0r0lg1h10b0d1f70h1u5112961a2oa1l33i0o3j41d3yi054e90p4u20o59j1h5pd0l6550y6kk08708047fh0e7un078a11l8p11693m1l9ii069xb1m|065090km110zg1l1ed041tb0o28c112ng1d3300h3ia193xn1m4df0n4t80e5911e5oj0764b0u6k11h6zd1n7en007u502897178o710934189i0009wh19|06b040l40o0zm1h1ei1g1th0k28i0p2nm19336053ig123y5194dl0a4td1n5970w5p01f64h076k7116zj0z7f4197ua1489d0w8od0i93a129i51a9wn15|06g1f0la0k104131f01b1tn052900j2o40s33b1m3im0m3yb134e21k4tj1h59d0k5p61864m1m6kd0s7010r7fa0z7ug0x89j0l8oj0b93g0p9ib119x50r|06m140lg0410a0q1f60s1u41f2951n2oa0e33h133j40b3yh0l4e81e4u11359j0i5pc0y6541m6kj0l7070q7fg0s7um0t8a10c8p10493m0f9ih0u9xb0g|0640x0kl1i0zg0k1ec0j1ta1928b1e2ng0832n0w3ia043xn0g4de154t70z591065oi0u64a176k10f6zd097em0j7u40a897028o619934049hn0b9wh07|06a0g0l31b0zm061ei0g1tg0x28h1c2nl1m3350s3if1g3y50a4dk0u4td0q5961l5p00j64g116k7046zj067f4097ua0989c1g8oc199391j9i50a9wm1k|06g0e0l90y104001en1n1tm0o28n0s2o31933b053il123ya194e20e4tj0259c165p60064m0o6kc1f7001l7fa037ug0389i1e8oi1493f1h9ib049x41h|06m050lf0s1091d1f51f1u40c2950k2o90x33g1m3j30p3yg144e8014u01n59i0t5pb1l6540c6ki1b706197ff1m7ul1g8a0188p00t93l1a9ig1g9xa19|0631h0kl0k0zf101eb161t91n28b0c2nf0m32m1f3i90h3xm0w4dd1k4t61d5900o5oh1864a076k00x6zc147el177u31b8960v8o60q9330z9hm1g9wg10|0691i0l30c0zl121eh0y1tf1n28h012nl0i334103if083y40e4dj154tc0t596055on0o64f186k60d6zi0f7f30q7u90o89c0i8oc079390r9i4129wm0x|06f180l90b1030u1en0y1tl1e28m1n2o30633a0v3ik1h3ya074e10o4ti0m59b1d5p50g64l0v6kc05700057f90g7uf0f89i068oh1k93f0d9ia0q9x40i|06l0v0le1k1090g1f50j1u311294182o81i33g0g3j2173yf1g4e70h4u00659h185pb026530r6kh1h706017ff057ul0989n1i8on1d93l009ig0h9xa03|0630m0kk160zf081eb061t90v28a0y2ne1f32m0a3i8143xl1b4dd0a4t60058n0v5og1h649086jn156zb137ek1g7u21b895158o50r9321c9hl1k9wf1g|069020l20w0zk1f1eg1n1tf0g28g0t2nk11334053ie0q3y3154di1m4tb1g5950j5om1564e1k6k50q6zh0s7f20z7u81189b0p8ob0k9380y9i31e9wl13|06e1j0l80h102141em141tl0228m062o20k339133ik093y90f4e0154th0s59b055p40l64k186kb0a6zn0h7f80n7ue0q89h0f8oh0993e0o9i9149x30t|06k190le061080t1f40s1u21d2931h2o80633f0s3j11j3yf064e60r4tn0m59g1g5pa0h6520v6kh06705027fe0f7uk0989n038om1d93k0a9if0i9x90e|0620n0kj1g0ze091ea0g1t80v289172nd1e32l0i3i7153xk1k4dc0h4t50b58m185og056480p6jm1g6za1l7ek017u2038941c8o4169311h9hl0b9we1l|0680g0l1100zk031eg011te0q28f0r2nj17333003id0u3y20y4di014ta1b5940o5ol1664e036k40w6zg107f1197u71889a108oa0q937189i21k9wk1d|06e020l70s1011c1el1f1tk0a28l0h2o10q3381e3ij0c3y80o4dn154tg1159a055p30w64j1b6ka0n6zm0o7f7127ud0z89g0t8og0h93d0z9i8189x211|06j1a0ld0c1070t1f30x1u11d2921l2o70633e0v3j01k3ye074e50u4tm0l59f1m5p90h651176kg0a7040k7fd0p7uj0w89m0i8om0e93j0p9ie169x80q|061170kj000zd0p1e90k1t718288192nd0132k0j3i61e3xj1l4db0m4t40b58l195of066470p6jl1l6z91n7ej0c7u10a894068o31j9310g9hk0q9we0l|0670v0l01m0zj0e1ef0j1td0x28e172ni1c3320e3ic0z3y11e4dh064ta035930v5ok1l64d0c6k3196zf1c7f01n7u7018991h8o91c937069i20l9wk0d|06d0r0l61e1010a1el091tj0q28k0s2o0113371j3ii0l3y70q4dm1f4tf135990i5p21064j036k90v6zl167f61d7uc1k89f198of1793c1m9i80h9x205|06j0n0lc18107071f3031u10n2920n2o60y33d1e3j00g3yd0n4e4184tl1059f085p80y6501f6kf0s7030t7fc197ui1689l138ol0q93i1c9id1l9x71i|061030ki0x0zc1d1e81k1t70a2880k2nc0o32j1e3i6093xj0m4da134t30x58l035oe0q646196jl0g6z90n7ei0w7u0128930r8o30o930119hj1j9wd18|067020l00n0zi1c1ee1a1td0928e0a2ni0n331133ic063y1084dg0w4t90g5921f5ok0764c0u6k21m6zf067f00g7u60l8990f8o90b9360u9i11a9wj13|06c1i0l60i100141ek141ti1m28k022o00b3370v3ih1h3y7024dm0i4tf0c598125p20464i0i6k81i6zk1j7f60b7uc0a89f088oe1m93c0l9i70w9x10t|06i130lc071060m1f20r1u0142911c2o51h33d0h3in133yc1e4e40a4tl0259e105p71j6500i6ke1a7021j7fc017ui0889k1j8ok1i93i079id0r9x70e|0600y0kh1h0zc0j1e80e1t611287112nb1f32j063i5103xi144da054t21g58k0q5od19646056jk0z6z8127eh1d7tn1d892178o20y92n1j9hj079wd03|0660g0kn180zi031ee081tc0o28d0w2nh12331023ib0l3y00x4df1c4t8185920a5oj1164b1f6k20q6ze0r7en147u5148980y8o80r9351a9i1009wi1h|06c060l50v0zn1e1ej1f1ti0728j0c2nn0k336133ih023y6094dl0v4te0i5971j5p10e64h146k8086zk0l7f50s7ub1189e0p8oe0o93b119i61k9x016|06i000lb0i105161f1101tn1l2901k2o50933c0o3im1g3yb1l4e30k4tk0a59d175p70764n0q6ke02702047fb0l7uh0k89k0h8ok0693h0s9ic119x60x|05n150kh080zb0m1e70r1t5132861c2na1f32i0h3i4103xh1e4d9064t20258j0v5oc1k6450e6jj1c6z71i7eh057tn0b892028o11n92n0g9hi0x9wc0m|065120km1n0zh0k1ed0h1tb0z28c0z2ng1832n1n3ia0o3xn0r4de1f4t7105910d5oi0t64a1j6k10n6zd0x7em177u41f897188o717935029i00l9wi0d|06b0u0l41g0zn0d1ej091th0q28i0p2nm0w3351c3ig093y50f4dk0w4td0o5961h5p00k64g116k70g6zj0i7f4107ua1089d108od0q93a1f9i6029x000|06h090la121041g1f01k1tn072900d2o40f33b103il1i3yb034e20k4tj0c59c185p60764m0u6kd027010d7fa0n7ug0w89j0m8oj0l93g0z9ib1j9x517|05n020kg0l0za191e6151t502286002na0c32h0p3i31g3xg1g4d80g4t01n58i0y5ob1g6440e6ji196z61g7eg057tm0a891068o10092m0m9hh109wb0v|064190km0b0zg0u1ec0w1ta1c28b1h2nf1n32n0j3i9123xm1b4de004t61i5900j5oh186491n6k00z6zc117el1j7u31l8961k8o61e9340e9hn0s9wh0o|06a0z0l4010zm0h1ei0i1tg0u28h0z2nl123341l3if0h3y40o4dj174tc0v596055on0o64f1e6k60i6zi0v7f3147u91g89c178oc1993a009i50m9wn0a|06g0u0l91c1040b1f0041tm0o28n0k2o30v33a173il093ya0c4e10z4ti0n59b1l5p50j64l146kc0e7000i7f90z7uf0z89i0y8oi0p93f1d9ib029x41n|05m0a0kf120z91i1e51l1t40a2850g2n90i32g153i21m3xg0a4d70o4t00k58h1c5ob0e6430w6ji076z60c7ef0q7tl0t8900o8o00k92l139hg1j9wa1c|064040kl0s0zf1d1eb1c1ta0428b052nf0c32m0q3i81d3xl1f4dd0c4t51k58n0x5og1e6490h6jn196zb1m7el087u30j8960b8o60b9330t9hm1d9wg13|0691m0l30i0zl161eh111tf1k28g1i2nl033340g3ie123y3164dj004tb1d5950j5om1964f046k5176zh1b7f3087u90989c0a8oc029390q9i4119wm0y|06f160l90a1030n1en0q1tl1028m162o21733a053ik0m3y90x4e01c4th1659b0c5p41164k1n6kb0y6zn197f81m7uf0889i018oi0293f0i9ia119x40p|05l160kf010z90m1e50g1t30y2840w2n81632f1j3i20l3xf0m4d61a4sn0u58h065oa0n6421c6jh0i6z50t7ee167tk1e88n1b8nn1a92l079hg0p9wa0j|0630y0kk1l0zf0h1eb0e1t90t28a0t2ne0y32l1e3i8093xl0g4dc0v4t50o58m1f5og0h6480x6jn0c6zb0f7ek0z7u211895138o50y933019hm0g9wg0f|0690q0l21h0zl071eh081tf0h28g0j2nk0i333103id1f3y21m4di0e4tb04594115ol1n64e0p6k41l6zh0b7f20n7u81089b0s8ob0w9381d9i40c9wm01|06f0m0l815103041em1l1tl0f28m092o20i3390r3ij1f3y81d4e00b4tg1k59a0w5p31g64k0g6ka1f6zm1n7f80g7ue0l89h0k8oh0f93e129i91h9x31d|05l010ke0s0z81a1e41b1t300284042n80632f0q3i1153xe1e4d6024sm1j58g0l5o91c642046jg166z41b7ee057tk0b88n098nn0692k0t9hf199w914|0621i0kk0j0ze111ea111t81f2891g2nd1k32l0b3i70u3xk0w4db1d4t40x58m065of0n6471c6jm0h6za0w7ej177u11k8941e8o41j9320e9hl119wf0s|0681c0l2070zk0u1eg0n1te1528f102nj183321j3id0h3y20h4dh104ta0m5931h5ol0f64d0y6k40c6zg0h7f1127u71589a178oa11938049i30h9wl0g|06e0q0l71i102071em091tk0h28l0m2o10k338153ii1j3y8054dn0j4tg0d599155p30764j0r6ka026zm0b7f70q7ud0y89g0t8og0t93d1c9i9089x21n|05k0g0kd120z71m1e31i1t20a283082n70e32e0q3i01d3xd1d4d50b4sl1j58f0v5o81c6410e6jf176z31j7ed067tj0g88m0b8nm0b92j0v9he1f9w817|062010kj0n0zd191e9151t71m2881k2nd0132k0e3i60x3xj114da1g4t31658l0a5oe106461i6jl0x6z9117ei1m7u101894048o31l9310o9hk119we0z|067190l10c0zj0p1ef0q1td0y28e122ni103311i3ic083y10e4dg0s4t90j5921f5ok0e64c146k30f6zf0u7f0187u61m8991h8o91k9370d9i20z9wk0n|06d150l61m1010k1el0b1tj0s28k0l2o00s337113ii013y61n4dm0l4tf06598165p20264i0s6k9036zl0f7f60w7uc1589f158of1393d029i80i9x20c|05j0p0kc1c0z7041e3011t10c2820c2n60d32d0u3hn1a3xc1h4d4064sl0058e0r5o71j6400c6je1h6z21n7ec0l7ti0r88l0u8nl0r92i1i9he0a9w807|0610j0ki190zd001e81m1t707288062nc0532j0i3i50x3xi104d91f4t21158k0b5od0u6451l6jk0s6z8197eh1m7u00e8930a8o30h930129hk049wd1j|0670h0l0100zi1n1ee1d1td0528d1k2ni01331073ib0r3y00n4df164t80q5911n5oj0l64b186k20n6ze0x7en1j7u602899068o9029360u9i11a9wj19|06c1l0l60p100131ek131ti1c28j1d2nn1a337023ih0e3y60l4dl0v4te0o5971e5p10i64h126k80i6zk0s7f51c7ub1m89e1m8oe1m93c0l9i7149x10z|05i1f0kc0e0z60x1e20u1t018281162n51932c1l3hn0g3xc0e4d30w4sk0d58d1b5o70363n0u6je006z20f7eb0t7th1788k148nk1992i069hd0u9w70n|060170ki030zc0q1e80k1t6122870x2nb1332i1d3i5083xi084d90n4t20958j105od006450h6jj1k6z8027eh0p7tn0u892118o20y930049hj0k9wd0k|0660v0kn1n0zi0c1ee0d1tc0j28d0l2nh0h3300z3ia1b3xn1h4df054t71k5910o5oi1c64b0a6k11a6zd1n7en0g7u50u8980r8o80w9351i9i10h9wj09|06c0s0l51c100091ek011ti0g28j092nn0e3360m3ig183y5164dl034td1b5970n5p01564h086k7146zj1h7f5087ub0j89e0h8oe0i93b159i7019x01k|05i0c0kb0z0z51j1e11f1t005281022n50532c0i3hm0y3xb134d21g4sj1858d0b5o61363m1l6jd126z1177eb057th0988k0c8nk0892h0z9hc1f9w61e|060020kh0u0zb191e71a1t51i2861j2na1g32i073i40j3xh0m4d80z4t10m58i1i5oc0f644156jj0f6z70v7eg1a7tn028911l8o20492n0n9hi1c9wc12|0651m0kn0g0zh131ed0u1tb1b28c122ng1832n1e3ia0a3xn064de0p4t708590175oi0464a0t6k1076zd0k7em157u41f8971i8o71g9350i9i00x9wi0t|06b140l5050zn0i1ej0g1th0o28i0o2nm0m335123if1e3y41l4dk084td025960t5on1m64g0h6k7006zj097f40w7ua1689d198od1993b0a9i60s9x00m|05h0z0ka1l0z50b1e1071sn0g2800d2n40d32b0p3hl163xa164d11n4si1858c0i5o51063m046jc0z6z01h7ea077tg0o88j0l8nj0t92g1e9hc0g9w607|05n0s0kg1a0zb071e61l1t50c286022na0632h0c3i30u3xg0r4d7184t00t58i005ob0o643196ji0p6z60y7ef1m7tm068910e8o10c92m189hi009wc02|0650d0km140zg1f1ec1d1ta1h28b1f2nf1832m1l3i9053xm0a4dd0i4t60a58n125oh066490t6k0096zc0o7el197u31n897008o7059340t9hn1g9wh19|06b030l40o0zm161ei0z1tg1a28h122nl13334183if013y31k4dj0e4tb1k5950w5om1f64f0k6k51i6zi0b7f30s7u91889c188oc1c93a0b9i50y9wn0r|05g190ka060z40r1e00k1sm0y27n0s2n30t32a123hk1h3x91h4d1054sh1h58b0j5o41963l036jb1a6yn1h7e90j7tf0r88i0z8ni0x92g049hb0k9w50m|05m0x0kg010za0e1e60e1t40j2850j2n90c32g0q3i20z3xf114d61a4sn0w58h005oa0l642196jh0k6z5117ee1j7tl0d8900d8o00n92l1a9hh0e9wb06|0640s0kl1b0zg081eb1m1ta0c28b012nf0432m083i80q3xl0k4dc124t50i58m1g5og0b648116jn0c6zb0r7ek1c7u301896058o6079330z9hm1k9wg1h|06a080l30w0zl1c1eh171tf1g28g1c2nk193331k3ie083y30c4di0m4tb0e594145om0864e0r6k50a6zh0i7f2167u81f89b1l8ob1l9390p9i4189wm17|05f1k0k90m0z3111dn0z1sl1627m142n2113291d3hk013x9014d00f4sg1n58a0w5o31e63k0h6ja1e6yn077e80m7te1488h118nh1992f069ha0x9w40p|05l1c0kf070z90u1e50l1t3112840s2n80v32f103i11i3xe1c4d6044sm1b58g0j5o915642046jg176z41j7ee0j7tk0t88n108nn0z92l059hg0m9wa0m|0630y0kl000zf0c1eb0a1t90g28a0e2ne0832l0l3i70u3xk0y4db164t40y58m015of0t6471f6jm0y6za1c7ek0d7u20r8950v8o50z933019hm0m9wg0g|0690v0l21g0zl071eh001tf0928g032nk02333093id0q3y20n4dh144ta0n594005ol0i64d1c6k40m6zg167f2007u80i89b0i8ob0q9381d9i40e9wm05|05f0o0k8160z3011dm1f1sl0427l1i2n11k329023hj0j3x80h4cn0w4sg0j5891d5o30f63j106ja0j6ym0s7e71j7te0588h0e8nh0e92e1b9ha049w407|05l0i0ke1a0z81k1e41i1t21l2831i2n71832e1k3i1033xe054d50d4sm0258f0u5o81j6410j6jf1m6z40f7ed117tj1j88m1m8nn0892k0y9hg019w91k|0630h0kk110ze1l1ea1a1t81l289192nd1832k1a3i7013xj1g4db094t31d58l0o5oe186470e6jl1f6za097ej0v7u11c8941g8o41l9320o9hl1b9wf17|069000l20n0zk141eg0x1te1628f0z2nj0v332133ic1e3y11d4dg1m4t91b5930d5ok1664d026k31c6zf1n7f10r7u71289a1b8oa1c9380j9i3119wl11|05e1d0k80g0z20s1dm0r1sk0w27l0u2n10o3280z3hi183x7184cm1h4sf11589065o20q63i1g6j90r6yl1a7e7047td0p88g0p8ng1092e009h90s9w30l|05k170ke020z80o1e40d1t20r2830g2n70i32e0k3i0113xd0t4d4184sl0o58e1k5o80e640136jf0g6z30v7ec1j7tj0988m0h8nm0l92j1h9hf0e9w90e|0620r0kj1g0ze051ea001t8042881n2nc1g32k023i60a3xj0c4da0j4t30a58k0z5oe046460o6jl086z90k7ei1a7u100894088o40d931179hl059wf03|0680i0l1160zj1k1ef1d1td1j28e1c2ni173311e3ic023y01n4dg0d4t81k5920v5oj1e64c0j6k21h6zf0c7f00t7u61d8991c8o91m9370l9i21c9wk15|05e020k70l0z1171dl0v1sj1927k0x2n00y327113hh1g3x61b4cm014se1a5880g5o11463i036j8196yk1k7e60n7tc0x88f168nf1692d0e9h80w9w20y|05j1a0kd0f0z70r1e30p1t10s2820p2n60f32d0q3hn0u3xc0v4d3104sk0p58d1f5o70h63n146je0m6z2137ec037ti0l88l0q8nl0y92j019he0q9w80m|061140kj000zd0i1e9081t70h288072nc0432j073i50k3xi0b4d90r4t20658j155od006450v6jk076z80t7eh1f7u00b8930f8o30o9301d9hk0e9we07|0670o0l0170zj001ee1d1tc1m28d1c2nh193301f3ib033y0004df0b4t71n5910q5oi1i64b0g6k2026ze0e7en187u51k899088o90a936189i2029wk03|05d0e0k6140z01d1dk1a1si1b27j172mn0x326183hg1e3x51f4ck1n4sd195870d5o00z63h016j7126yj1l7e50i7tb1488e178ne1k92c0m9h71g9w11a|05j080kc0r0z61b1e20z1t01a2810w2n50u32c0t3hm183xb0x4d21d4sj0s58d025o60l63m1d6jd0q6z1187eb097th0q88k0z8nk1692i0e9hd129w712|0601i0ki0i0zc0w1e80p1t60t2870k2nb0b32i0h3i40n3xh0l4d80r4t10g58i165oc0b6440x6jj0k6z70y7eh047tn0j8920u8o20y930079hj0t9wd0u|066170l0090zi0m1ee0h1tc0l28d0e2nh053300c3ia0j3xn0f4de0p4t708590145oi0064a0u6k1066zd0t7em1c7u50b8980d8o80p9351e9i10i9wj0b|05c0x0k51f0z00d1dk011si0e27j012mn02326033hg0i3x5094ck0n4sd035860y5nn1j63g0k6j7016yj0g7e4187ta1m88e098ne0d92b1c9h7089w10b|05i0o0kb1f0z6031e11n1t0022801l2n41a32b1j3hl1n3xa1n4d2034si1f58c0e5o51563m026jc196z1017ea0t7tg1b88j1l8nk0692h129hd049w703|0600k0kh170zb1m1e71d1t51j286192na1332h153i31g3xg184d71m4t01158i0c5ob0u644016ji116z61n7eg0k7tm168911a8o11m92n0p9hi1h9wc1b|066080kn0r0zh1a1ed0x1tb1728c0u2ng0r32n0t3i9153xm104dd1c4t60y590035oh0u6491h6k0126zc1f7em0l7u40x897198o71b9350m9i0159wi18|05b1j0k50n0yn0y1dj0v1sh0w27i0s2mm0h3250r3hf0v3x40u4cj104sc0o5851e5nn0f63f146j60k6yi127e4017ta0m88d0q8nd1192b049h60w9w00r|05h1c0kb090z50s1e10i1sn0s2800f2n40c32b0c3hl0p3xa0e4d10t4si0758b155o50063l0u6jc086z00t7e91i7tg0e88j0m8nj0v92h019hc0p9w60m|05n120kg1n0zb0e1e7031t5092851m2n91f32g1j3i3023xf1n4d7064sn1i58h0k5oa1e6430d6ji026z60g7ef1e7tm058910j8o10o92m1m9hi0i9wc0j|0650u0km1i0zh031ec1l1ta1k28b1d2nf1232m193i81f3xl1d4dc1m4t51758n0e5og10649066jn186zc087el0u7u31j8961n8o70d934139i0099wi02|05b0n0k4130ym1m1di171sg1h27h112ml0z3240x3he1b3x3114ci1g4sb0w585055nm0q63e1h6j50y6yh1g7e30l7t91388c1f8nc1m92a0x9h51l9vn1n|05h0e0ka130z41e1e0171sm1727n0x2n30k32a0o3hk0p3x90m4d00p4sh0d58a125o40763k0t6jb0g6yn0w7e9037tf0m88i0z8ni1992g0k9hb1a9w51c|05n040kg0t0za161e60y1t4102850o2n90d32g0d3i20i3xf094d60i4sm1l58g0u5o91e6420m6jh016z50q7ee1d7tl0f8900k8o00z92m029hh0w9wb0r|0641d0km070zg0r1ec0d1ta0m28b062nf0232l1n3i80a3xk1n4dc094t41f58m0k5of18648096jm1j6zb0b7ek177u21n8960e8o60k9331k9hn0h9wh0k|05a0w0k4000ym0a1di061sg0727h012mk1c3231k3hd1l3x21i4ch1k4sa16584045nl0t63d1f6j40x6yg1f7e20j7t81588b1e8nc049290z9h5049vn03|05g0n0k9180z4021dn1f1sl1n27m192n214329133hj1c3x8104cn1c4sg0o5891k5o30d63j166ja0i6ym157e8057te0t88h118nh1g92f0n9ha1g9w41e|05m090kf0t0z91a1e50x1t3132840o2n80h32f0h3i10p3xe0i4d50p4sm0a58f115o9046410q6jg0e6z40s7ee017tk0h88n0w8nn1292l0g9hg119wa16|0631i0kl0l0zf0v1eb0q1t90o28a0h2ne0332l093i70c3xk094db0g4t40258l0u5oe1h6470l6jm006za0m7ej197u2088950d8o50r9321i9hm0o9wg0j|059150k3000yl0k1dh071sf0h27g012mj1m3221j3hd073x11j4ch094s91c5830m5nk1663d0b6j31f6yg0b7e1127t71m88b088nb0g9281d9h40d9vm0e|05f0u0k81i0z3081dm1n1sl0327l1g2n115328173hi1a3x7154cm184sf0v5881j5o20o63i1b6j9106yl1g7e70q7td1988h008nh0892e189ha079w409|05l0n0ke1b0z81m1e41e1t21f283142n70s32e0v3i00z3xd0r4d40z4sl0h58e1c5o80a640166jf0n6z31e7ed0f7tj1688m1d8nn0592k0w9hg029w91j|0630g0kk0v0ze1c1ea0w1t8142890l2nd0h32k0e3i60p3xj0f4da0r4t30858k145oe046460w6jl0i6z9117ej0a7u10u8941a8o41i9320v9hl1h9wf1j|059080k20w0yk151dg0x1se0w27f0m2mj083220d3hc0d3x10a4cg0d4s9015820o5nj1g63c0f6j3016yf0k7e01f7t70d88a0r8na159280g9h3189vl1a|05f040k80r0z2151dm0u1sk0w27l0h2n106328033hi093x61k4cm064se185880h5o11063i096j81b6yl0d7e6137td0788g0g8ng0x92e049h9109w30y|05k1j0ke0e0z80v1e40g1t20l283022n61h32d1c3hn1i3xc174d31e4sk0x58e015o70s63n1i6je186z3027ec127ti1l88m0g8nm0n92k039hf0p9w90u|062170kk0b0ze0j1ea0e1t80b289022nc1a32j1e3i51d3xi184d91b4t20w58j1l5od0m6451c6jk0w6z81j7ei0n7u01d8931m8o40e931199hl0g9wf0c|0580y0k11h0yk0b1df1m1se0627e1e2mi18321143hb1d3x00z4cf1a4s80m5811j5nj0c63b176j20m6ye197e00d7t6118891d8na04927129h3079vl07|05e0q0k71c0z2031dl1g1sj1j27k142n00t3270s3hh0v3x60m4cl0p4se095870w5o01n63h0l6j80a6yk0q7e6027tc0l88f148nf1e92d0v9h81k9w302|05k0g0kd170z71g1e3191t1172820w2n60f32d0h3hn0i3xc0a4d30f4sj1l58d0q5o61c63n0i6jd1m6z20o7eb1d7ti0h88l0p8nl1692j0c9he199w814|062030kj0l0zd131e90n1t70v2880b2nc0532i1n3i5093xh1j4d9084t11a58j0j5oc146450a6jj1h6z80e7eh187u0058930j8o30t931059hk0u9we0w|0571c0k10d0yj0p1df0h1sd0h27e062mh1g3201i3ha1i3wn1c4ce1d4s70z5801m5ni0q63a1c6j1106yd1h7dn0q7t51b889028n90d9261d9h20f9vk0i|05d0z0k7000z10c1dl041sj0527j1h2mn14326133hg163x50v4ck124sd0f5861b5o00663g126j70i6yj197e50b7tb1488e1d8nf0792c119h8099w204|05j0p0kc150z61m1e2151t01b2810r2n50k32c0e3hm0m3xb094d20i4si1m58c0r5o51h63m0k6jd096z10u7eb077th0r88k1a8nk1j92i0z9hd1l9w801|0610c0ki110zc181e80z1t60v2870k2nb0332i063i4053xh014d8044t01f58i0f5ob17644086ji1i6z70g7eg1b7tn0d8920q8o2169300f9hj199wd17|057020k00m0yi101de0m1sc0p27d072mg1l31n1g3h91n3wm1a4cd1l4s60x580085nh0q6391n6j0136yd057dm0x7t5008880c8n80t926039h10z9vj0z|05c1k0k60f0z00v1dk0f1si0h27i1l2mm19325133hf143x40s4cj0w4sc0e585145nn0863f0x6j60o6yi177e40l7ta1688e038ne0e92b1k9h70l9w10s|05i160kc0a0z60i1e20a1t0052801g2n40w32b0w3hl0s3xa0k4d10k4si0358b0u5o41j63l0p6jc0a6z0127ea087tg1188j1c8nk0792h129hd0b9w707|0600t0kh1b0zc041e71c1t51i2860x2na0p32h0h3i30o3xg084d70i4sn1i58h0q5oa1b6430i6ji026z60s7eg007tm0q891168o11k92n0x9hj009wd02|0560i0jn150yh1h1dd161sb1727c0s2mg0e31n0d3h90c3wm034cd034s51b57n085ng106381m6in1b6yc057dl167t4058870p8n7129250j9h01a9vi1g|05c080k50x0yn171dj0z1sh0w27i0j2mm03325023hf023x31e4ci1i4sb0x585025nm0l63e1g6j50w6yi007e30s7ta0088d0b8nd0x92b069h6159w012|05i020kb0i0z5101e10h1sn0m27n1n2n31d32a143hk1b3x90v4d0144sh0i58a1d5o40d63k156jb0t6yn1f7e90r7tf1e88j0a8nj0m92h029hc0s9w60y|05n1c0kh0e0zb0n1e70d1t5092851k2n91132g123i20y3xf0t4d60t4sn0g58g145oa086420x6jh0l6z5167ef0f7tl138901j8o10992m1a9hi0f9wc0h|055100jm1n0yh0d1dd021sb0327b1b2mf0y31m0u3h80x3wl0j4cc0r4s50457m115nf1k6380u6in0a6yb127dl067t3108861b8n706924129h00b9vi0a|05b0w0k41f0yn081di1f1sg1j27h0y2ml0n3240f3he0h3x3034ci074sa1b5840d5nl1463e076j41m6yh0j7e21n7t90m88c188nc1k92a129h6039w00a|05h0m0ka1d0z41j1e01b1sm1527n0s2n30832a083hk033x81k4cn1j4sg1358a055o30w63k016ja1c6yn0f7e81c7tf0j88i0x8ni1g92g0q9hb1m9w51j|05n0f0kg0x0za1b1e60u1t40w2850b2n90032f1g3i11m3xe164d51g4sm0s58g025o90m6411k6jg136z5077ee137tl098900p8o01792m0k9hh1f9wb1f|0550a0jm0u0yg161dc0r1sa0r27b082me1g31l1b3h71a3wk0z4cb104s40j57l165nf0a6370y6im0p6ya187dk0n7t21a886098n60m924069gn0y9vh16|05a1m0k40q0ym0y1di0p1sg0j27h052mk18323143hd103x20o4ch0o4sa045830v5nk1h63d0p6j4086yg127e2087t81588b1i8nc0h9291e9h50r9vn0p|05g1d0ka060z40o1e0051sm0827m182n20w3290k3hj0o3x8044cn0c4sf1b5890i5o21463j0c6ja006ym0q7e8037te0u88h1e8ni0592f1a9hb0d9w50i|05m0x0kf1m0za081e51l1t31i284122n80j32f0h3i10c3xe034d5014sl1958f075o80z6401n6jf1d6z40a7ed1c7tk0d88n0x8nn1c92l0s9hg1l9wb01|0540i0jl160yf1h1db171s91527a0q2me0a31l063h7063wj1g4ca1k4s30w57l025ne0k6361g6il0x6ya027dj0v7t2048850h8n5139230e9gm1e9vg1c|05a0c0k30u0yl1b1dh0s1sf0v27g072mj1j322183hc1b3x10t4cg0y4s90b582125nk0263c0s6j30i6yf147e10j7t71888b088nb0m929079h40y9vm16|05f1l0k90o0z30v1dn0l1sl0e27l1n2n1103280z3hi0s3x70j4cm0h4sf015880p5o11h63i0k6j9086yl0x7e7087td1088g1h8nh0c92e1c9ha0k9w40l|05l150kf010z90e1e41n1t21n283122n70o32e0f3i00i3xd014d40a4sk1958e0j5o7136400e6je1k6z30q7ec1l7tj0s88m168nn0192k109hg099wa08|0530t0jk1c0yf031da1b1s81d2790s2md0d31k053h6053wi1e4c91g4s20w57j1k5nd0o6351d6ik156y9017di167t1058840t8n4169220q9gl1g9vg00|0590e0k2160yk1d1dg141se0y27f0j2mi1l3211j3hb1c3x0114cf0z4s80g581155nj0663b106j20n6ye1h7e00r7t70088a0g8na139280d9h31c9vl19|05f070k80m0z2111dm0h1sk0i27k1h2n0143270s3hh0w3x60c4cl0l4sd1k5870t5o01e63h0p6j80c6yk167e60j7tc1e88g0b8ng0u92e0a9h9149w317|05k1n0ke0k0z80t1e40d1t2082821d2n60t32d0o3hn0k3xc0a4d3094sj1h58d0g5o61a63n0b6je036z20p7ec067ti0x88l1k8nm0d92j1l9hf0q9w90w|0521c0jk0d0ye0k1da091s802278192mc0o31j0i3h50e3wi014c9034s11557j0a5nc0w635066ij1d6y80k7dh1f7t00r883168n407921179gl0m9vf0m|0581b0k2050yk0l1dg011se0227e0y2mi0j321043hb043wn174ce1c4s70m5801g5ni0f63a1a6j1116ye037dn187t60d889128n91j927149h30a9vl0j|05e0z0k8020z20a1dl1n1sj1g27k0y2n00a327043hg1j3x5164ck114sd0k586165o00c63g136j70v6yj1l7e5117tc0788f0t8nf1c92d0s9h9009w303|05k0m0kd190z71l1e3171t1142820l2n60332c1j3hm1h3xb0z4d2134sj0d58c195o60463m136jd0m6z11j7eb0r7ti0388l0j8nl1792j0k9he1k9w81k|0520i0jj100yd1g1d90y1s7102780d2mb1n31i1c3h41b3wh0t4c80u4s10757i0u5nb1j6340k6ij0b6y70x7dh0f7sn15883088n30o9210b9gk149ve1e|058060k10y0yj151df0w1sd0o27e082mh19320153ha0x3wn0l4ce0h4s61m5800k5nh1963a0d6j1006yd0s7dn037t5118881j8n90j9261l9h20y9vk0z|05d1l0k70g0z10u1dl0b1sj0b27j1a2mn0v3260i3hg0j3x41n4ck064sc145860d5nn0x63g086j61h6yj0n7e41m7tb0v88e1e8nf0b92c1f9h80o9w20r|05j1b0kd070z70j1e3031t100281122n50k32c0b3hm083xa1i4d11i4si1058c005o50t63l1i6jc1b6z1097ea1e7th0e88k138nk1h92i119he059w80d|0510s0ji1j0yd031d81h1s61a2770v2mb0831i043h31m3wg194c7184s00n57h1e5nb0d6331a6ii0v6y7037dg0z7sn0a8820p8n21e9200p9gk029ve00|0570o0k0150yi1l1de101sc1127d0a2mg1k31n143h9153wm0j4cd0o4s51l57n0s5ng1e6390o6j00d6yc177dm0o7t41j8880k8n8139260m9h11g9vj1l|05d0d0k60z0z0171dk0s1si0k27j002mm113250u3hf0m3x4094cj054sb1d5850b5nm1663f096j6046yi0u7e40d7ta1788e078ne0r92c099h7149w118|05i1n0kc0k0z60r1e20c1t005280182n40m32b0e3hl0a3x91i4d01l4sh0y58b055o40q63l036jb1b6z00m7e91k7tg0y88j1g8nk0i92h1j9hd0x9w70w|0501k0ji0b0yc0p1d8031s6022760y2ma0h31h013h21n3wf124c6154rn0g57g175na08632116ih0t6y51i7df117sm068810y8n11g91n159gj0b9vd0m|056120k0050yi0c1de001sb1e27c0u2mg0331m1j3h8163wl0s4cc0m4s50357m0p5nf1h6380l6in0d6yb167dl0m7t31l8870k8n7189250p9h1019vj04|05c0q0k51a0yn1m1dj141sh1027i0a2ml1e3240z3he0v3x3084ci0b4sa175840f5nl0z63e0c6j41n6yh0y7e30b7t91d88d0a8nd0z92b0f9h61f9w01h|05i0f0kb0x0z51a1e10r1sn0p27n1n2n31432a0r3hk0m3x9044d0024sg1458a035o30u63j1k6ja1e6yn0e7e81n7tf0r88i1j8nj0d92h019hc0v9w615|04n1k0jh0n0yb0t1d70j1s50a2751h2m90s31g0m3h20d3we1m4c51i4rm0w57f1k5n90j6311d6ig106y5077de177sl0k880148n10791m1b9gi0r9vc0s|0551h0jn0b0yh0q1dd051sb0327b0z2mf0h31m003h71m3wk0y4cb124s40957l145ne1n6370x6im0k6ya1g7dk0w7t3078860w8n61j924149h00f9vi0m|05b160k5050yn0f1di1m1sg1g27h0s2ml043231h3hd183x20t4ch0o4sa065830r5nk1m63d0o6j40j6yg187e20s7t81l88c0o8nc1792a0t9h6009w008|05h0p0ka1e0z41m1e0191sm1127n0h2n21g329183hj103x80k4cn0k4sf1k5890p5o21c63j0n6ja096ym177e80i7te1k88i0d8ni1492g0h9hb1k9w51k|04n0l0jg120ya1i1d60x1s40y275062m81e31f0x3h10v3we084c50a4rl1757f0b5n80x631046if1j6y40o7de077sk11880058n00o91m0b9gh169vb1g|055080jm0y0yg161dc0t1sa0l27b022me1031l0s3h70g3wk024ca1i4s30z57k1k5ne0p6361g6il1b6ya0f7dj1n7t20x8851n8n60m924059gn139vh17|05b010k40m0ym0u1di0d1sg0627g152mk0k323073hd033x1164cg194s90j5821e5nk0b63c1d6j3106yg0d7e11e7t80v88b1g8nc0k92a009h5129vn12|05h000ka0g0z40s1e0061sm0227m0x2n20e3281n3hi1k3x7104cm114sf0f588145o20763i106j90u6yl1k7e7157te0b88h158ni0092f1e9hb0l9w50w|04m1b0jg0d0ya0i1d6061s31i2740y2m80631e1m3h01a3wd0w4c40q4rl0757e0u5n71l6300r6if0i6y31d7dd0t7sk0687n0s8mn1j91l119gh0h9vb0k|054180jm040yg0h1db1k1s91f27a0l2me0031k143h60z3wj094ca0b4s21657k0e5nd0y6360b6il006y9107dj0g7t11j8850k8n51a9230u9gn089vh0d|05a0z0k31j0ym071dh1c1sf1627g0f2mj1e3220z3hc0p3x1054cg004s812582015nj0u63b1m6j21k6yf0n7e10b7t71688b0c8nb0w9290l9h41f9vn00|05g0f0k9150z31a1dn0x1sl0n27m022n10z3280q3hi0f3x61m4cl1i4se0u5871k5o10j63h1h6j8156yl0h7e61i7td0z88g1k8nh0p92f059ha199w41a|04m0a0jf0r0y9151d50j1s30i2731c2m70u31e0b3h0083wc164c3174rk0d57d155n70162n0w6ie0m6y21g7dc0z7sj0a87m138mn0391k1g9gg0r9va11|0531k0jl0k0yf0t1db0d1s904279142md0d31k013h51c3wi0v4c90n4s20257j0m5nc1e6350g6ik0b6y8127di0o7t01l8840q8n41e922129gm0c9vg0k|059130k3020yl091dg1g1se1627f0h2mi1f321113hb0t3x0084cf074s7155810b5ni0w63b0a6j11l6ye0y7e00b7t61g88a0c8na169280m9h4039vm04|05f0t0k8190z3001dm111sk0y27l032n0173270p3hh0k3x51l4ck1m4sd0w5861n5o00n63g1i6j71b6yk0f7e6007tc0v88g008ng0k92e099h9149w31e";
+
+/* ---- 基础 ---- */
+var GAN = "甲乙丙丁戊己庚辛壬癸";
+var ZHI = "子丑寅卯辰巳午未申酉戌亥";
+var TERM_NAMES = ["小寒","大寒","立春","雨水","惊蛰","春分","清明","谷雨","立夏","小满","芒种","夏至",
+                  "小暑","大暑","立秋","处暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至"];
+var LUNAR_MONTH_CN = ["正","二","三","四","五","六","七","八","九","十","冬","腊"];
+var LUNAR_DAY_CN = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+                    "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+                    "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+
+function jdn(y,m,d){
+  var a = Math.floor((14-m)/12), yy = y+4800-a, mm = m+12*a-3;
+  return d + Math.floor((153*mm+2)/5) + 365*yy + Math.floor(yy/4) - Math.floor(yy/100) + Math.floor(yy/400) - 32045;
+}
+function fromJdn(j){
+  var a=j+32044, b=Math.floor((4*a+3)/146097), c=a-Math.floor(146097*b/4),
+      dd=Math.floor((4*c+3)/1461), e=c-Math.floor(1461*dd/4), m=Math.floor((5*e+2)/153);
+  var day=e-Math.floor((153*m+2)/5)+1, month=m+3-12*Math.floor(m/10);
+  return [100*b+dd-4800+Math.floor(m/10), month, day];
+}
+function doyOf(y,m,d){ return jdn(y,m,d) - jdn(y,1,1) + 1; }
+
+/* ---- 节气 ---- */
+var TERM_PARTS = CAL_TERMS.split("|");
+function termMinutes(year){
+  var idx = year - CAL_Y0;
+  if (idx < 0 || idx >= TERM_PARTS.length) return null;
+  var s = TERM_PARTS[idx], out = [];
+  for (var i=0;i<24;i++){
+    var seg = s.substr(i*5,5);
+    var doy = parseInt(seg.substr(0,2),36);
+    var hh  = parseInt(seg.substr(2,1),36);
+    var mi  = parseInt(seg.substr(3,2),36);
+    out.push({name:TERM_NAMES[i], doy:doy, h:hh, m:mi, min:(doy-1)*1440+hh*60+mi});
+  }
+  return out;
+}
+
+/* ---- 农历 ---- */
+var LUNAR_PARTS = CAL_LUNAR.split("|");
+var LUNAR_START = (function(){
+  var arr=[], s=CAL_EPOCH;
+  for (var i=0;i<LUNAR_PARTS.length;i++){
+    arr.push(s);
+    var p=LUNAR_PARTS[i];
+    for (var k=0;k<p.length;k+=2) s += parseInt(p.substr(k+1,1),36);
+  }
+  arr.push(s);
+  return arr;
+})();
+
+function lunarMonths(y){
+  var idx = y - CAL_Y0;
+  if (idx < 0 || idx >= LUNAR_PARTS.length) return null;
+  var p = LUNAR_PARTS[idx], out = [];
+  for (var k=0;k<p.length;k+=2){
+    var v = parseInt(p.substr(k,1),36);
+    out.push({m:Math.floor(v/2), leap:v%2, days:parseInt(p.substr(k+1,1),36)});
+  }
+  return out;
+}
+
+function solarToLunar(y,m,d){
+  var j = jdn(y,m,d), idx = -1;
+  for (var i=0;i<LUNAR_PARTS.length;i++){
+    if (LUNAR_START[i] <= j && j < LUNAR_START[i+1]){ idx=i; break; }
+  }
+  if (idx < 0) return null;
+  var ms = lunarMonths(CAL_Y0+idx), off = j - LUNAR_START[idx];
+  for (var k=0;k<ms.length;k++){
+    if (off < ms[k].days) return {year:CAL_Y0+idx, month:ms[k].m, leap:ms[k].leap, day:off+1};
+    off -= ms[k].days;
+  }
+  return null;
+}
+
+function lunarToSolar(y,m,leap,day){
+  var idx = y - CAL_Y0;
+  if (idx < 0 || idx >= LUNAR_PARTS.length) return null;
+  var ms = lunarMonths(y), off = 0, found = false;
+  for (var k=0;k<ms.length;k++){
+    if (ms[k].m === m && ms[k].leap === leap){
+      if (day > ms[k].days) return null;
+      off += day - 1; found = true; break;
+    }
+    off += ms[k].days;
+  }
+  if (!found) return null;
+  return fromJdn(LUNAR_START[idx] + off);
+}
+
+function lunarYearHasLeap(y){
+  var ms = lunarMonths(y);
+  if (!ms) return 0;
+  for (var k=0;k<ms.length;k++) if (ms[k].leap) return ms[k].m;
+  return 0;
+}
+
+function lunarText(l){
+  if (!l) return "";
+  return (l.leap ? "闰" : "") + LUNAR_MONTH_CN[l.month-1] + "月" + LUNAR_DAY_CN[l.day-1];
+}
+
+/* ---- 四柱 ---- */
+function gzIndexName(idx){
+  idx = ((idx % 60) + 60) % 60;
+  return GAN[idx % 10] + ZHI[idx % 12];
+}
+
+function computedPillars(y,mo,d,hh,mi){
+  var j = jdn(y,mo,d);
+  var nowMin = (doyOf(y,mo,d)-1)*1440 + hh*60 + mi;
+
+  /* 年柱：以立春为界 */
+  var tCur = termMinutes(y);
+  var gzYear = (nowMin < tCur[2].min) ? y-1 : y;
+  var yIdx = ((gzYear - 4) % 60 + 60) % 60;
+
+  /* 月柱：以十二节为界 */
+  var jie = [];
+  for (var yy=y-1; yy<=y; yy++){
+    var t = termMinutes(yy);
+    if (!t) continue;
+    var base = (jdn(yy,1,1) - jdn(y,1,1)) * 1440;
+    for (var i=0;i<24;i+=2){
+      jie.push({i:i, abs: base + t[i].min});
+    }
+  }
+  jie.sort(function(a,b){ return a.abs - b.abs; });
+  var cur = null;
+  for (var k=0;k<jie.length;k++) if (jie[k].abs <= nowMin) cur = jie[k];
+  if (!cur) cur = jie[0];
+
+  var monthZhi = (cur.i/2 + 1) % 12;
+  var n = (monthZhi - 2 + 12) % 12;
+  var yearGan = yIdx % 10;
+  var monthGan = (yearGan*2 + 2 + n) % 10;
+
+  /* 日柱 */
+  var dIdx = ((j - 11) % 60 + 60) % 60;
+  var dayGan = dIdx % 10;
+
+  /* 时柱：晚子时用次日日干 */
+  var hourZhi = Math.floor(((hh+1) % 24) / 2);
+  var effGan = dayGan;
+  if (hh === 23){
+    var nd = fromJdn(j+1);
+    effGan = (((jdn(nd[0],nd[1],nd[2]) - 11) % 60 + 60) % 60) % 10;
+  }
+  var hourGan = (effGan*2 + hourZhi) % 10;
+
+  return {
+    year: GAN[yearGan] + ZHI[yIdx % 12],
+    month: GAN[monthGan] + ZHI[monthZhi],
+    day: GAN[dayGan] + ZHI[dIdx % 12],
+    hour: GAN[hourGan] + ZHI[hourZhi],
+    jieqi: TERM_NAMES[cur.i],
+    jdn: j,
+    hourZhi: hourZhi
+  };
+}
+
+/* ---- 四柱倒推 ---- */
+function gzIndexOf(name){
+  for (var i=0;i<60;i++) if (GAN[i%10]+ZHI[i%12] === name) return i;
+  return -1;
+}
+
+function hourStartOf(zhiIdx){
+  return (zhiIdx*2 + 23) % 24;
+}
+
+function pillarsToDates(yearGZ, monthGZ, dayGZ, hourGZ, minYear, maxYear){
+  var yIdxG = gzIndexOf(yearGZ), moIdxG = gzIndexOf(monthGZ),
+      dIdxG = gzIndexOf(dayGZ), hIdxG = gzIndexOf(hourGZ);
+  if (yIdxG<0||moIdxG<0||dIdxG<0||hIdxG<0) return [];
+
+  var out = [];
+  var lo = minYear||1901, hi = maxYear||2100;
+
+  for (var Y=lo; Y<=hi; Y++){
+    if ((((Y-4)%60+60)%60) !== yIdxG) continue;
+
+    var t1 = termMinutes(Y), t2 = termMinutes(Y+1);
+    if (!t1) continue;
+    var startJ = jdn(Y,1,1) + (t1[2].doy - 1);
+    var endJ = t2 ? (jdn(Y+1,1,1) + (t2[2].doy - 1) - 1) : jdn(Y,12,31);
+    if (endJ > jdn(hi,12,31)) endJ = jdn(hi,12,31);
+
+    for (var j=startJ; j<=endJ; j++){
+      var dd = fromJdn(j);
+      var dIdx = ((j - 11) % 60 + 60) % 60;
+      if (dIdx !== dIdxG) continue;
+
+      var pm = computedPillars(dd[0],dd[1],dd[2],0,0);
+      var pm2 = computedPillars(dd[0],dd[1],dd[2],23,59);
+      if (pm.month !== monthGZ && pm2.month !== monthGZ) continue;
+
+      var hzi = hIdxG % 12;
+      var hours = [hourStartOf(hzi)];
+      if (hzi === 0 && hours[0] === 23) hours.push(0);
+
+      var picked = null;
+      for (var hi2=0; hi2<hours.length; hi2++){
+        var ph = computedPillars(dd[0],dd[1],dd[2],hours[hi2],0);
+        if (ph.hour === hourGZ && ph.month === monthGZ){ picked = hours[hi2]; break; }
+      }
+      if (picked === null) continue;
+
+      out.push({y:dd[0], m:dd[1], d:dd[2], hour:picked, jdn:j});
+    }
+  }
+  return out;
+}
+
+
+/* SECTION: data */
+var JIAZI = [
+  "甲子","乙丑","丙寅","丁卯","戊辰","己巳","庚午","辛未","壬申","癸酉",
+  "甲戌","乙亥","丙子","丁丑","戊寅","己卯","庚辰","辛巳","壬午","癸未",
+  "甲申","乙酉","丙戌","丁亥","戊子","己丑","庚寅","辛卯","壬辰","癸巳",
+  "甲午","乙未","丙申","丁酉","戊戌","己亥","庚子","辛丑","壬寅","癸卯",
+  "甲辰","乙巳","丙午","丁未","戊申","己酉","庚戌","辛亥","壬子","癸丑",
+  "甲寅","乙卯","丙辰","丁巳","戊午","己未","庚申","辛酉","壬戌","癸亥"
+];
+
+var PALACE = {
+  1:{tri:"坎",full:"坎一宫"},
+  2:{tri:"坤",full:"坤二宫"},
+  3:{tri:"震",full:"震三宫"},
+  4:{tri:"巽",full:"巽四宫"},
+  5:{tri:"中",full:"中五宫"},
+  6:{tri:"乾",full:"乾六宫"},
+  7:{tri:"兑",full:"兑七宫"},
+  8:{tri:"艮",full:"艮八宫"},
+  9:{tri:"离",full:"离九宫"}
+};
+
+var ORDER = {
+  forward:[5,6,7,8,9,1,2,3,4],
+  reverse:[5,4,3,2,1,9,8,7,6]
+};
+
+var LAYERS = [
+  {key:"natal", label:"本", full:"本命"},
+  {key:"year", label:"年", full:"年局"},
+  {key:"month", label:"月", full:"月局"},
+  {key:"day", label:"日", full:"日局"},
+  {key:"hour", label:"时", full:"时局"}
+];
+
+/* SECTION: state */
+var state = {
+  modes:["forward","forward","forward","forward","forward"],
+  perRow:0,
+  idx:1,
+  starts:[1,1,21,31,51],
+  activeSlot:2,
+  pickingSlot:0,
+  pickStem:0,
+  pickBranch:0,
+  selLayer:3,
+  natalSet:false,
+  visible:[false,false,true,false,false],
+  yearIdx:0
+};
+
+var demoTimer = null;
+
+/* SECTION: dom */
+var gridEl = document.getElementById("grid");
+var cells = Array.prototype.slice.call(document.querySelectorAll(".cell"));
+var orderText = document.getElementById("orderText");
+var demoBtn = document.getElementById("demoBtn");
+var detailNo = document.getElementById("detailNo");
+var detailName = document.getElementById("detailName");
+var detailTags = document.getElementById("detailTags");
+var seqRange = document.getElementById("seqRange");
+var rangeHint = document.getElementById("rangeHint");
+var prevBtn = document.getElementById("prevBtn");
+var nextBtn = document.getElementById("nextBtn");
+var overviewEl = document.getElementById("overview");
+var modeSeg = document.getElementById("modeSeg");
+var slotRow = document.getElementById("slotRow");
+var slotBtns = Array.prototype.slice.call(document.querySelectorAll(".slot"));
+var visRow = null;
+var visBtns = Array.prototype.slice.call(document.querySelectorAll(".vis"));
+var maskEl = document.getElementById("mask");
+var sheetBody = document.getElementById("sheetBody");
+var sheetX = document.getElementById("sheetX");
+var sheetTitle = document.getElementById("sheetTitle");
+
+/* SECTION: stems */
+var STEMS = "甲乙丙丁戊己庚辛壬癸".split("");
+var BRANCHES = "子丑寅卯辰巳午未申酉戌亥".split("");
+
+/* SECTION: helpers */
+function jiaziFromStemBranch(si, bi){
+  for (var k = 0; k < 6; k++){
+    var off = si + 10 * k;
+    if (off % 12 === bi) return off + 1;
+  }
+  return 0;
+}
+
+function offsetFor(num, li){
+  return ((num - state.starts[li]) % 60 + 60) % 60;
+}
+
+function palaceFor(num, li){
+  return ORDER[state.modes[li]][offsetFor(num, li) % 9];
+}
+
+function stepOf(palace, mode){
+  return ORDER[mode].indexOf(palace) + 1;
+}
+
+function circled(n){
+  return String.fromCharCode(0x2460 + n - 1);
+}
+
+function cellByPalace(palace){
+  for (var i = 0; i < cells.length; i++){
+    if (Number(cells[i].dataset.palace) === palace) return cells[i];
+  }
+  return null;
+}
+
+/* SECTION: build layer rows */
+function buildLayers(){
+  for (var i = 0; i < cells.length; i++){
+    var wrap = cells[i].querySelector(".cell-layers");
+
+    for (var li = 0; li < LAYERS.length; li++){
+      var row = document.createElement("div");
+      row.className = "layer layer-" + LAYERS[li].key;
+
+      var badge = document.createElement("i");
+      badge.className = "lb lb-" + LAYERS[li].key;
+      badge.textContent = LAYERS[li].label;
+
+      var body = document.createElement("div");
+      body.className = "lbody lbody-" + LAYERS[li].key;
+
+      row.appendChild(badge);
+      row.appendChild(body);
+      wrap.appendChild(row);
+    }
+  }
+}
+
+/* SECTION: render grid */
+function renderGrid(){
+  var mode = state.modes[state.activeSlot];
+
+  for (var i = 0; i < cells.length; i++){
+    var cell = cells[i];
+    var palace = Number(cell.dataset.palace);
+
+    for (var li = 0; li < LAYERS.length; li++){
+      var body = cell.querySelector(".lbody-" + LAYERS[li].key);
+      while (body.firstChild) body.removeChild(body.firstChild);
+
+      var start = state.starts[li];
+
+      for (var k = 0; k < 60; k++){
+        var n = ((start - 1 + k) % 60) + 1;
+        if (palaceFor(n, li) !== palace) continue;
+
+        var chip = document.createElement("span");
+        chip.className = (n === state.idx && li === state.selLayer) ? "jz is-pick" : "jz";
+        chip.dataset.num = String(n);
+        chip.dataset.layer = String(li);
+
+        var full = JIAZI[n - 1];
+
+        var gEl = document.createElement("b");
+        gEl.className = "jz-g";
+        gEl.textContent = full.charAt(0);
+        chip.appendChild(gEl);
+
+        var zEl = document.createElement("b");
+        zEl.className = "jz-z";
+        zEl.textContent = full.charAt(1);
+        chip.appendChild(zEl);
+
+        var rndEl = document.createElement("i");
+        rndEl.className = "jz-rnd";
+        rndEl.textContent = circled(Math.floor(k / 9) + 1);
+        chip.appendChild(rndEl);
+
+        var mkEl = document.createElement("i");
+        mkEl.className = "jz-mk";
+        var mk = marksFor(n, LAYERS[li].key);
+        for (var q = 0; q < mk.length; q++){
+          var tag = document.createElement("span");
+          tag.className = "mk mk-" + mk[q].id;
+          tag.textContent = mk[q].short;
+          tag.title = mk[q].name;
+          mkEl.appendChild(tag);
+        }
+        chip.appendChild(mkEl);
+
+        body.appendChild(chip);
+      }
+    }
+
+    cell.querySelector(".seq").textContent = "飞" + stepOf(palace, mode);
+  }
+
+  var line = LAYERS[state.activeSlot].label + "局"
+    + (mode === "forward" ? "顺 " : "逆 ")
+    + ORDER[mode].map(function(p){ return PALACE[p].tri + p; }).join(" › ");
+  orderText.textContent = line;
+}
+
+/* SECTION: render detail */
+function renderDetail(){
+  detailNo.textContent = "六十甲子 · 第 " + state.idx + " 位";
+  detailName.textContent = JIAZI[state.idx - 1];
+
+  while (detailTags.firstChild) detailTags.removeChild(detailTags.firstChild);
+
+  for (var li = 0; li < LAYERS.length; li++){
+    var palace = palaceFor(state.idx, li);
+    var tag = document.createElement("span");
+    tag.className = "tag";
+
+    var badge = document.createElement("i");
+    badge.className = "lb lb-" + LAYERS[li].key;
+    badge.textContent = LAYERS[li].label;
+
+    var txt = document.createElement("span");
+    txt.textContent = PALACE[palace].full;
+
+    tag.appendChild(badge);
+    tag.appendChild(txt);
+    detailTags.appendChild(tag);
+  }
+
+  seqRange.value = String(state.idx);
+  rangeHint.textContent = "第 " + state.idx + " 位 · " + JIAZI[state.idx - 1];
+}
+
+/* SECTION: render overview */
+function buildOverview(){
+  for (var n = 1; n <= 60; n++){
+    var row = document.createElement("div");
+    row.className = "ov-row";
+    row.dataset.num = String(n);
+
+    var jz = document.createElement("span");
+    jz.className = "ov-jz";
+    jz.textContent = JIAZI[n - 1];
+    row.appendChild(jz);
+
+    for (var li = 0; li < LAYERS.length; li++){
+      var cellEl = document.createElement("span");
+      cellEl.className = "ovp ovp-" + LAYERS[li].key;
+      row.appendChild(cellEl);
+    }
+
+    overviewEl.appendChild(row);
+  }
+}
+
+function updateOverview(){
+  var rows = overviewEl.children;
+  for (var i = 0; i < rows.length; i++){
+    var n = Number(rows[i].dataset.num);
+    var pills = rows[i].querySelectorAll(".ovp");
+    for (var li = 0; li < LAYERS.length; li++){
+      var p = palaceFor(n, li);
+      pills[li].textContent = PALACE[p].tri + p;
+    }
+    rows[i].classList.toggle("is-on", n === state.idx);
+  }
+}
+
+/* SECTION: demo animation */
+function runDemo(){
+  if (demoTimer) return;
+  demoBtn.disabled = true;
+
+  var order = ORDER[state.modes[state.activeSlot]];
+  var k = 0;
+
+  demoTimer = setInterval(function(){
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove("is-fly");
+
+    if (k >= order.length){
+      clearInterval(demoTimer);
+      demoTimer = null;
+      demoBtn.disabled = false;
+      renderGrid();
+      return;
+    }
+
+    var cell = cellByPalace(order[k]);
+    if (cell) cell.classList.add("is-fly");
+    k++;
+  }, 340);
+}
+
+/* SECTION: slots */
+function renderSlots(){
+  for (var i = 0; i < slotBtns.length; i++){
+    slotBtns[i].querySelector(".slot-v").textContent = JIAZI[state.starts[i] - 1];
+    slotBtns[i].classList.toggle("is-on", i === state.activeSlot);
+
+    var md = slotBtns[i].querySelector(".slot-md");
+    if (!md){
+      md = document.createElement("i");
+      slotBtns[i].appendChild(md);
+    }
+    var rev = state.modes[i] === "reverse";
+    md.textContent = rev ? "逆" : "顺";
+    md.className = "slot-md" + (rev ? " rev" : "");
+  }
+
+  var segBtns = modeSeg.querySelectorAll(".seg-btn");
+  for (var k = 0; k < segBtns.length; k++){
+    segBtns[k].classList.toggle("is-on", segBtns[k].dataset.mode === state.modes[state.activeSlot]);
+  }
+  segWho.textContent = LAYERS[state.activeSlot].label + "局";
+}
+
+function renderVis(){
+  for (var i = 0; i < visBtns.length; i++){
+    visBtns[i].classList.toggle("is-off", !state.visible[i]);
+    gridEl.classList.toggle("hide-" + LAYERS[i].key, !state.visible[i]);
+  }
+  saveState();
+}
+
+/* SECTION: picker sheet */
+function buildSection(label, cls, list, activeIdx, isDead){
+  var sec = document.createElement("div");
+  sec.className = "pk-sec";
+
+  var hd = document.createElement("div");
+  hd.className = "pk-hd";
+  hd.textContent = label;
+  sec.appendChild(hd);
+
+  var grid = document.createElement("div");
+  grid.className = "pk-grid " + cls;
+
+  for (var i = 0; i < list.length; i++){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    var extra = "";
+    if (i === activeIdx) extra += " is-on";
+    if (isDead && isDead(i)) extra += " is-dead";
+    btn.className = "pk-btn" + extra;
+    btn.dataset.idx = String(i);
+    btn.textContent = list[i];
+    grid.appendChild(btn);
+  }
+
+  sec.appendChild(grid);
+  return sec;
+}
+
+function renderSheet(){
+  var li = state.pickingSlot;
+  var si = state.pickStem;
+  var bi = state.pickBranch;
+  var n = jiaziFromStemBranch(si, bi);
+
+  while (sheetBody.firstChild) sheetBody.removeChild(sheetBody.firstChild);
+
+  var pv = document.createElement("div");
+  pv.className = "pk-preview";
+
+  var b = document.createElement("b");
+  b.textContent = STEMS[si] + BRANCHES[bi];
+  pv.appendChild(b);
+
+  var tip = document.createElement("span");
+  if (n > 0){
+    tip.textContent = LAYERS[li].full + " · 第 " + n + " 位 · 入中宫";
+  } else {
+    tip.className = "warn";
+    tip.textContent = "阴阳不合，不成干支";
+  }
+  pv.appendChild(tip);
+  sheetBody.appendChild(pv);
+
+  sheetBody.appendChild(buildSection("天 干", "pk-stems", STEMS, si, null));
+
+  sheetBody.appendChild(buildSection("地 支", "pk-branches", BRANCHES, bi, function(i){
+    return (i % 2) !== (si % 2);
+  }));
+}
+
+function openSheet(slotIndex){
+  state.pickingSlot = slotIndex;
+  state.activeSlot = slotIndex;
+  state.selLayer = slotIndex;
+  state.visible[slotIndex] = true;
+  renderVis();
+
+  var cur = state.starts[slotIndex];
+  state.pickStem = (cur - 1) % 10;
+  state.pickBranch = (cur - 1) % 12;
+
+  while (sheetTitle.firstChild) sheetTitle.removeChild(sheetTitle.firstChild);
+  var badge = document.createElement("i");
+  badge.className = "lb lb-" + LAYERS[slotIndex].key;
+  badge.textContent = LAYERS[slotIndex].label;
+  sheetTitle.appendChild(badge);
+  sheetTitle.appendChild(document.createTextNode(LAYERS[slotIndex].full + " · 配干支配起宫"));
+
+  renderSheet();
+  maskEl.hidden = false;
+}
+
+function closeSheet(){
+  maskEl.hidden = true;
+}
+
+function applyPick(n){
+  state.visible[state.pickingSlot] = true;
+  state.starts[state.pickingSlot] = n;
+  state.activeSlot = state.pickingSlot;
+  state.selLayer = state.pickingSlot;
+  if (state.pickingSlot === 0) state.natalSet = true;
+  state.idx = n;
+  closeSheet();
+  updateAll();
+}
+
+/* SECTION: update all */
+function updateAll(){
+  shenshaCalc();
+  renderShensha();
+  renderPlate();
+  renderSlots();
+  renderVis();
+  renderGrid();
+  renderDetail();
+  updateOverview();
+  saveState();
+}
+
+/* SECTION: events */
+modeSeg.addEventListener("click", function(e){
+  var btn = e.target.closest(".seg-btn");
+  if (!btn) return;
+  var mode = btn.dataset.mode;
+  if (!mode || mode === state.modes[state.activeSlot]) return;
+  state.modes[state.activeSlot] = mode;
+  updateAll();
+});
+
+seqRange.addEventListener("input", function(){
+  state.idx = parseInt(seqRange.value, 10) || 1;
+  renderGrid();
+  renderDetail();
+  updateOverview();
+});
+
+prevBtn.addEventListener("click", function(){
+  state.idx = state.idx <= 1 ? 60 : state.idx - 1;
+  renderGrid();
+  renderDetail();
+  updateOverview();
+});
+
+nextBtn.addEventListener("click", function(){
+  state.idx = state.idx >= 60 ? 1 : state.idx + 1;
+  renderGrid();
+  renderDetail();
+  updateOverview();
+});
+
+gridEl.addEventListener("click", function(e){
+  var jz = e.target.closest(".jz");
+  if (!jz || !jz.dataset.num) return;
+  state.idx = Number(jz.dataset.num);
+  state.selLayer = Number(jz.dataset.layer);
+  state.activeSlot = state.selLayer;
+  renderGrid();
+  renderDetail();
+  updateOverview();
+});
+
+overviewEl.addEventListener("click", function(e){
+  var row = e.target.closest(".ov-row");
+  if (!row) return;
+  state.idx = Number(row.dataset.num);
+  renderGrid();
+  renderDetail();
+  updateOverview();
+});
+
+for (var vi = 0; vi < visBtns.length; vi++){
+  (function(btn){
+    btn.addEventListener("click", function(){
+      var i = Number(btn.dataset.vis);
+      state.visible[i] = !state.visible[i];
+      renderVis();
+    });
+  })(visBtns[vi]);
+}
+
+demoBtn.addEventListener("click", runDemo);
+
+/* SECTION: slot & sheet events */
+slotRow.addEventListener("click", function(e){
+  var btn = e.target.closest(".slot");
+  if (!btn) return;
+  openSheet(Number(btn.dataset.slot));
+});
+
+sheetBody.addEventListener("click", function(e){
+  var btn = e.target.closest(".pk-btn");
+  if (!btn) return;
+
+  var i = Number(btn.dataset.idx);
+  var grid = btn.parentNode;
+  if (!grid) return;
+
+  if (grid.classList.contains("pk-stems")){
+    state.pickStem = i;
+    renderSheet();
+  } else if (grid.classList.contains("pk-branches")){
+    state.pickBranch = i;
+    var n = jiaziFromStemBranch(state.pickStem, i);
+    if (n > 0) applyPick(n);
+    else renderSheet();
+  }
+});
+
+sheetX.addEventListener("click", closeSheet);
+
+maskEl.addEventListener("click", function(e){
+  if (e.target === maskEl) closeSheet();
+});
+
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !maskEl.hidden) closeSheet();
+});
+
+/* SECTION: time sheet events */
+var timeBtn = document.getElementById("timeBtn");
+var timeMask = document.getElementById("timeMask");
+var timeX = document.getElementById("timeX");
+
+timeBtn.addEventListener("click", function(){
+  timeMask.hidden = false;
+});
+timeX.addEventListener("click", function(){
+  timeMask.hidden = true;
+});
+timeMask.addEventListener("click", function(e){
+  if (e.target === timeMask) timeMask.hidden = true;
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !timeMask.hidden) timeMask.hidden = true;
+});
+
+/* SECTION: time ui */
+var SHICHEN = ["子时","丑时","寅时","卯时","辰时","巳时","午时","未时","申时","酉时","戌时","亥时"];
+
+var tOut = document.getElementById("tOut");
+var sYearEl = document.getElementById("sYear");
+var sMonthEl = document.getElementById("sMonth");
+var sDayEl = document.getElementById("sDay");
+var sHourEl = document.getElementById("sHour");
+var luYearEl = document.getElementById("luYear");
+var luMonthEl = document.getElementById("luMonth");
+var luDayEl = document.getElementById("luDay");
+var luHourEl = document.getElementById("luHour");
+var pStems = [
+  document.getElementById("pYStem"), document.getElementById("pMStem"),
+  document.getElementById("pDStem"), document.getElementById("pHStem")
+];
+var pBranches = [
+  document.getElementById("pYBranch"), document.getElementById("pMBranch"),
+  document.getElementById("pDBranch"), document.getElementById("pHBranch")
+];
+var ssList = document.getElementById("ssList");
+var tTabs = document.getElementById("tTabs");
+var segWho = document.getElementById("segWho");
+var perRowSeg = document.getElementById("perRowSeg");
+var plateL1 = document.getElementById("plateL1");
+var plateL2 = document.getElementById("plateL2");
+var plateL3 = document.getElementById("plateL3");
+
+var lunarMonthList = [];
+
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+function clearNode(el){
+  while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+function addOption(sel, value, label){
+  var o = document.createElement("option");
+  o.value = String(value);
+  o.textContent = label;
+  sel.appendChild(o);
+}
+
+function hourOfZhi(zi){
+  return zi === 0 ? 0 : hourStartOf(zi) + 1;
+}
+
+/* ---- 应用时间 ---- */
+function applyTime(y, m, d, hh, mi){
+  if (!(y >= 1901 && y <= 2100)) return false;
+  var p = computedPillars(y, m, d, hh, mi);
+  state.dt = {y:y, m:m, d:d, hh:hh, mi:mi};
+  state.starts[1] = gzIndexOf(p.year) + 1;
+  state.starts[2] = gzIndexOf(p.month) + 1;
+  state.starts[3] = gzIndexOf(p.day) + 1;
+  state.starts[4] = gzIndexOf(p.hour) + 1;
+  if (!state.natalSet){
+    state.starts[0] = state.starts[1];
+    state.natalSet = true;
+  }
+  state.idx = state.starts[3];
+  if (state.selLayer === 3 || state.selLayer === undefined) state.selLayer = state.activeSlot;
+
+  renderTimeOut(p, y, m, d, hh, mi);
+  updateAll();
+  syncInputs();
+  return true;
+}
+
+function renderTimeOut(p, y, m, d, hh, mi){
+  clearNode(tOut);
+
+  var btnText = document.getElementById("timeBtnText");
+  if (btnText){
+    btnText.textContent = p.year + "年 " + p.month + "月 " + p.day + "日 " + p.hour + "时";
+  }
+}
+
+/* ---- 输入同步 ---- */
+function fillSolarDay(){
+  var y = parseInt(sYearEl.value, 10) || 2026;
+  var m = parseInt(sMonthEl.value, 10) || 1;
+  var days = new Date(y, m, 0).getDate();
+  var cur = parseInt(sDayEl.value, 10) || 1;
+  clearNode(sDayEl);
+  for (var d=1; d<=days; d++) addOption(sDayEl, d, d + "日");
+  sDayEl.value = String(Math.min(cur, days));
+}
+
+function syncInputs(){
+  var t = state.dt;
+  if (!t) return;
+  sYearEl.value = String(t.y);
+  sMonthEl.value = String(t.m);
+  fillSolarDay();
+  sDayEl.value = String(Math.min(t.d, sDayEl.options.length));
+  sHourEl.value = String(Math.floor(((t.hh + 1) % 24) / 2));
+  syncLunar();
+  syncPillars();
+}
+
+function syncLunar(){
+  var t = state.dt;
+  var lu = solarToLunar(t.y, t.m, t.d);
+  if (!lu) return;
+
+  luYearEl.value = String(lu.year);
+  fillLunarMonths(lu.year);
+
+  var idx = 0;
+  for (var i=0;i<lunarMonthList.length;i++){
+    if (lunarMonthList[i].m === lu.month && lunarMonthList[i].leap === lu.leap){ idx = i; break; }
+  }
+  luMonthEl.value = String(idx);
+  fillLunarDays(idx, lu.day);
+
+  luHourEl.value = String(Math.floor(((t.hh + 1) % 24) / 2));
+}
+
+function fillLunarMonths(year){
+  lunarMonthList = lunarMonths(year) || [];
+  clearNode(luMonthEl);
+  for (var i=0;i<lunarMonthList.length;i++){
+    var x = lunarMonthList[i];
+    addOption(luMonthEl, i, (x.leap ? "闰" : "") + LUNAR_MONTH_CN[x.m-1] + "月");
+  }
+}
+
+function fillLunarDays(monthIdx, keepDay){
+  var x = lunarMonthList[monthIdx];
+  var days = x ? x.days : 30;
+  clearNode(luDayEl);
+  for (var d=1; d<=days; d++) addOption(luDayEl, d, LUNAR_DAY_CN[d-1]);
+  luDayEl.value = String(Math.min(keepDay || 1, days));
+}
+
+function syncPillars(){
+  for (var i=0;i<4;i++){
+    var gz = JIAZI[state.starts[i+1]-1];
+    var si = GAN.indexOf(gz.charAt(0));
+    var bi = ZHI.indexOf(gz.charAt(1));
+    pStems[i].value = String(si);
+    fillBranchOptions(i, si);
+    pBranches[i].value = String(bi);
+  }
+}
+
+function fillBranchOptions(pi, stemIdx){
+  var sel = pBranches[pi];
+  var keep = sel.value;
+  clearNode(sel);
+  for (var b=0;b<12;b++){
+    var o = document.createElement("option");
+    o.value = String(b);
+    o.textContent = ZHI[b];
+    if (b % 2 !== stemIdx % 2) o.disabled = true;
+    sel.appendChild(o);
+  }
+  var cur = parseInt(keep, 10);
+  sel.value = (!isNaN(cur) && cur % 2 === stemIdx % 2) ? String(cur) : String(stemIdx % 2);
+}
+
+function fillStemOptions(){
+  for (var i=0;i<4;i++){
+    clearNode(pStems[i]);
+    for (var s=0;s<10;s++) addOption(pStems[i], s, GAN[s]);
+  }
+}
+
+function fillStaticSelects(){
+  clearNode(sYearEl);
+  for (var y=1901;y<=2100;y++) addOption(sYearEl, y, y);
+  clearNode(sMonthEl);
+  for (var m=1;m<=12;m++) addOption(sMonthEl, m, m + "月");
+  clearNode(sDayEl);
+  for (var d=1;d<=31;d++) addOption(sDayEl, d, d + "日");
+  clearNode(sHourEl);
+  for (var h=0;h<12;h++) addOption(sHourEl, h, SHICHEN[h]);
+
+  clearNode(luYearEl);
+  for (var ly=1901;ly<=2100;ly++) addOption(luYearEl, ly, ly + "年");
+  clearNode(luHourEl);
+  for (var k=0;k<12;k++) addOption(luHourEl, k, SHICHEN[k]);
+
+  fillStemOptions();
+  fillBranchOptions(0, 0); fillBranchOptions(1, 0);
+  fillBranchOptions(2, 0); fillBranchOptions(3, 0);
+}
+
+/* ---- 四柱倒推 ---- */
+
+function solveFromPillars(){
+  var g = [];
+  for (var i=0;i<4;i++){
+    var si = parseInt(pStems[i].value, 10);
+    var bi = parseInt(pBranches[i].value, 10);
+    var n = jiaziFromStemBranch(si, bi);
+    if (!n){
+      clearNode(tOut);
+      var bad = document.createElement("div");
+      bad.className = "t-alt";
+      bad.textContent = "干支配不起来：" + GAN[si] + ZHI[bi] + " 阴阳不合。";
+      tOut.appendChild(bad);
+      return;
+    }
+    g.push(JIAZI[n-1]);
+  }
+
+  var list = pillarsToDates(g[0], g[1], g[2], g[3], 1901, 2100);
+
+  if (!list.length){
+    clearNode(tOut);
+    var msg = document.createElement("div");
+    msg.className = "t-alt";
+    msg.textContent = "此四柱在 1901—2100 年间无从对应，请调换月柱或日柱。";
+    tOut.appendChild(msg);
+    return;
+  }
+
+  var now = Date.now();
+  list.sort(function(x,y){
+    var ta = new Date(x.y, x.m-1, x.d, x.hour).getTime();
+    var tb = new Date(y.y, y.m-1, y.d, y.hour).getTime();
+    return Math.abs(ta-now) - Math.abs(tb-now);
+  });
+
+  var pick = list[0];
+  applyTime(pick.y, pick.m, pick.d, pick.hour, 0);
+
+  if (list.length > 1){
+    var alt = document.createElement("div");
+    alt.className = "t-alt";
+    alt.appendChild(document.createTextNode("同柱另有："));
+    for (var j=1;j<list.length;j++){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = list[j].y + "-" + pad2(list[j].m) + "-" + pad2(list[j].d) + " " + pad2(list[j].hour) + ":00";
+      btn.dataset.y = String(list[j].y);
+      btn.dataset.m = String(list[j].m);
+      btn.dataset.d = String(list[j].d);
+      btn.dataset.h = String(list[j].hour);
+      alt.appendChild(btn);
+    }
+    tOut.appendChild(alt);
+  }
+}
+
+/* ---- 面板事件 ---- */
+function switchTab(tab){
+  var btns = tTabs.querySelectorAll(".t-tab");
+  for (var i=0;i<btns.length;i++) btns[i].classList.toggle("is-on", btns[i].dataset.tab === tab);
+
+  var panes = document.querySelectorAll(".t-pane");
+  for (var k=0;k<panes.length;k++){
+    panes[k].classList.toggle("is-on", panes[k].dataset.pane === tab);
+  }
+  if (tab === "lunar" || tab === "pillars") syncInputs();
+}
+
+tTabs.addEventListener("click", function(e){
+
+  var btn = e.target.closest(".t-tab");
+  if (!btn) return;
+  switchTab(btn.dataset.tab);
+});
+
+function onSolarChange(refill){
+  if (refill) fillSolarDay();
+  var y = parseInt(sYearEl.value, 10);
+  var m = parseInt(sMonthEl.value, 10);
+  var d = parseInt(sDayEl.value, 10);
+  var zi = parseInt(sHourEl.value, 10) || 0;
+  if (!y || !m || !d) return;
+  applyTime(y, m, d, hourOfZhi(zi), 0);
+}
+
+sYearEl.addEventListener("change", function(){ onSolarChange(true); });
+sMonthEl.addEventListener("change", function(){ onSolarChange(true); });
+sDayEl.addEventListener("change", function(){ onSolarChange(false); });
+sHourEl.addEventListener("change", function(){ onSolarChange(false); });
+
+document.getElementById("nowBtn").addEventListener("click", function(){
+  var n = new Date();
+  applyTime(n.getFullYear(), n.getMonth()+1, n.getDate(), n.getHours(), n.getMinutes());
+});
+
+luYearEl.addEventListener("change", function(){
+  var y = parseInt(luYearEl.value, 10);
+  if (!(y >= 1901 && y <= 2100)) return;
+  fillLunarMonths(y);
+  fillLunarDays(0, 1);
+  var x = lunarMonthList[0];
+  if (!x) return;
+  var s = lunarToSolar(y, x.m, x.leap, 1);
+  if (s) applyTime(s[0], s[1], s[2], hourOfZhi(0), 0);
+});
+
+luMonthEl.addEventListener("change", function(){
+  var idx = parseInt(luMonthEl.value, 10) || 0;
+  fillLunarDays(idx, 1);
+  var y = parseInt(luYearEl.value, 10), x = lunarMonthList[idx];
+  if (!x) return;
+  var s = lunarToSolar(y, x.m, x.leap, 1);
+  if (s) applyTime(s[0], s[1], s[2], hourOfZhi(0), 0);
+});
+
+luDayEl.addEventListener("change", function(){
+  var y = parseInt(luYearEl.value, 10);
+  var idx = parseInt(luMonthEl.value, 10) || 0;
+  var x = lunarMonthList[idx];
+  if (!x) return;
+  var s = lunarToSolar(y, x.m, x.leap, parseInt(luDayEl.value, 10));
+  if (s) applyTime(s[0], s[1], s[2], hourOfZhi(parseInt(luHourEl.value, 10) || 0), 0);
+});
+
+luHourEl.addEventListener("change", function(){
+  var t = state.dt;
+  if (!t) return;
+  applyTime(t.y, t.m, t.d, hourOfZhi(parseInt(luHourEl.value, 10) || 0), 0);
+});
+
+function syncMonthStem(){
+  var yg = parseInt(pStems[0].value, 10);
+  var mz = parseInt(pBranches[1].value, 10);
+  pStems[1].value = String((yg*2 + 2 + ((mz - 2 + 12) % 12)) % 10);
+}
+
+function syncHourStem(){
+  var dg = parseInt(pStems[2].value, 10);
+  var hz = parseInt(pBranches[3].value, 10);
+  pStems[3].value = String((dg*2 + hz) % 10);
+}
+
+function autoFollow(i){
+  if (i === 0 || i === 1) syncMonthStem();
+  if (i === 2 || i === 3) syncHourStem();
+}
+
+function pillarStemChanged(i){
+  fillBranchOptions(i, parseInt(pStems[i].value, 10));
+  autoFollow(i);
+  solveFromPillars();
+}
+
+function pillarBranchChanged(i){
+  autoFollow(i);
+  solveFromPillars();
+}
+
+for (var pi=0; pi<4; pi++){
+  (function(i){
+    pStems[i].addEventListener("change", function(){ pillarStemChanged(i); });
+    pBranches[i].addEventListener("change", function(){ pillarBranchChanged(i); });
+  })(pi);
+}
+
+tOut.addEventListener("click", function(e){
+  var btn = e.target.closest("button");
+  if (!btn || !btn.dataset.y) return;
+  applyTime(parseInt(btn.dataset.y,10), parseInt(btn.dataset.m,10),
+            parseInt(btn.dataset.d,10), parseInt(btn.dataset.h,10), 0);
+});
+
+/* ---- 课牌（截图存档用） ---- */
+function renderPlate(){
+  if (!plateL1) return;
+  clearNode(plateL1); clearNode(plateL2); clearNode(plateL3);
+
+  var t = state.dt;
+  if (!t) return;
+
+  var p = computedPillars(t.y, t.m, t.d, t.hh, t.mi);
+  var parts = [[p.year,"年"],[p.month,"月"],[p.day,"日"],[p.hour,"时"]];
+
+  for (var i=0;i<parts.length;i++){
+    if (i){
+      var sep = document.createElement("span");
+      sep.className = "sep";
+      sep.textContent = "·";
+      plateL1.appendChild(sep);
+    }
+    plateL1.appendChild(document.createTextNode(parts[i][0] + parts[i][1]));
+  }
+
+  var lu = solarToLunar(t.y, t.m, t.d);
+  var WEEK = ["一","二","三","四","五","六","日"];
+  plateL2.textContent = t.y + "年" + t.m + "月" + t.d + "日 星期" + WEEK[p.jdn % 7]
+    + " " + pad2(t.hh) + ":" + pad2(t.mi)
+    + " · 农历" + (lu ? lunarText(lu) : "—") + " · " + p.jieqi + "后";
+
+  var head = document.createElement("span");
+  head.textContent = LAYERS[state.activeSlot].label + "局"
+    + (state.modes[state.activeSlot] === "forward" ? "顺飞 " : "逆飞 ");
+  plateL3.appendChild(head);
+
+  for (var k=0;k<LAYERS.length;k++){
+    if (k){
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      dot.textContent = "·";
+      plateL3.appendChild(dot);
+    }
+    plateL3.appendChild(document.createTextNode(LAYERS[k].key === "natal" ? "本命" : LAYERS[k].label + "局"));
+    var b = document.createElement("b");
+    b.textContent = JIAZI[state.starts[k]-1];
+    plateL3.appendChild(b);
+    if (state.modes[k] === "reverse"){
+      plateL3.appendChild(document.createTextNode("逆"));
+    }
+  }
+}
+
+/* SECTION: shensha */
+var TIANYI = [[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[1,7],[6,2],[3,5],[3,5]];
+var LU = [2,3,5,6,5,6,8,9,11,0];
+var YIMA = [2,11,8,5,2,11,8,5,2,11,8,5];
+var TIANDE = [
+  {t:"zhi",v:5},{t:"gan",v:6},{t:"gan",v:3},{t:"zhi",v:8},{t:"gan",v:8},{t:"gan",v:7},
+  {t:"zhi",v:11},{t:"gan",v:0},{t:"gan",v:9},{t:"zhi",v:2},{t:"gan",v:2},{t:"gan",v:1}
+];
+var YUEDE = [8,6,2,0,8,6,2,0,8,6,2,0];
+var SUIDE = [0,6,2,8,4,0,6,2,8,4];
+var SS = { items: [] };
+
+function zn(arr){
+  var out = [];
+  for (var i=0;i<arr.length;i++) out.push(ZHI[arr[i]]);
+  return out.join(" ");
+}
+function gn(arr){
+  var out = [];
+  for (var i=0;i<arr.length;i++) out.push(GAN[arr[i]]);
+  return out.join(" ");
+}
+
+function shenshaCalc(){
+  SS.items = [];
+
+  var natal = JIAZI[state.starts[0]-1];
+  var ng = GAN.indexOf(natal.charAt(0));
+  var nz = ZHI.indexOf(natal.charAt(1));
+  var yGz = JIAZI[state.starts[1]-1];
+  var mGz = JIAZI[state.starts[2]-1];
+  var yg = (state.starts[1]-1) % 10;
+  var mz = (state.starts[2]-1) % 12;
+
+  SS.items.push({id:"gui", short:"贵", name:"天乙贵人", t:"zhi", keys:TIANYI[ng],
+                 show:zn(TIANYI[ng]), from:"本命干 " + natal.charAt(0)});
+  SS.items.push({id:"lu", short:"禄", name:"十干禄", t:"zhi", keys:[LU[ng]],
+                 show:zn([LU[ng]]), from:"本命干 " + natal.charAt(0)});
+  SS.items.push({id:"ma", short:"马", name:"驿马", t:"zhi", keys:[YIMA[nz]],
+                 show:zn([YIMA[nz]]), from:"本命支 " + natal.charAt(1)});
+  SS.items.push({id:"sui", short:"岁", name:"岁德", t:"gan", keys:[SUIDE[yg]],
+                 show:gn([SUIDE[yg]]), from:"年干 " + yGz.charAt(0)});
+
+  var td = TIANDE[mz];
+  SS.items.push({id:"tian", short:"天", name:"天德", t:td.t, keys:[td.v],
+                 show:(td.t === "zhi" ? zn([td.v]) : gn([td.v])), from:"月支 " + mGz.charAt(1)});
+  SS.items.push({id:"yue", short:"月", name:"月德", t:"gan", keys:[YUEDE[mz]],
+                 show:gn([YUEDE[mz]]), from:"月支 " + mGz.charAt(1)});
+}
+
+function marksFor(num, layerKey){
+  var g = (num - 1) % 10, z = (num - 1) % 12, out = [];
+  for (var i=0;i<SS.items.length;i++){
+    var it = SS.items[i];
+    if (it.t === "zhi" ? (it.keys.indexOf(z) >= 0) : (it.keys.indexOf(g) >= 0)) out.push(it);
+  }
+  return out;
+}
+
+function renderShensha(){
+  if (!ssList) return;
+  clearNode(ssList);
+
+  for (var i=0;i<SS.items.length;i++){
+    var it = SS.items[i];
+    var box = document.createElement("span");
+    box.className = "ss-item";
+
+    var tag = document.createElement("i");
+    tag.className = "mk mk-" + it.id;
+    tag.textContent = it.short;
+    box.appendChild(tag);
+
+    var nm = document.createElement("span");
+    nm.textContent = it.name;
+    box.appendChild(nm);
+
+    var val = document.createElement("b");
+    val.textContent = it.show;
+    box.appendChild(val);
+
+    var from = document.createElement("span");
+    from.className = "from";
+    from.textContent = it.from;
+    box.appendChild(from);
+
+    ssList.appendChild(box);
+  }
+}
+
+function applyPerRow(){
+  var n = state.perRow;
+  if (!n) n = (window.innerWidth >= 760) ? 6 : 4;
+  state.perRow = n;
+  gridEl.style.setProperty("--per-row", String(n));
+  var btns = perRowSeg.querySelectorAll(".pr-btn");
+  for (var i = 0; i < btns.length; i++){
+    btns[i].classList.toggle("is-on", Number(btns[i].dataset.per) === n);
+  }
+}
+
+perRowSeg.addEventListener("click", function(e){
+  var btn = e.target.closest(".pr-btn");
+  if (!btn) return;
+  state.perRow = Number(btn.dataset.per);
+  applyPerRow();
+  saveState();
+});
+
+var STORE_KEY = "jiazi9gong-v10";
+
+function saveState(){
+  try{
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({
+      starts: state.starts, modes: state.modes, visible: state.visible,
+      dt: state.dt, idx: state.idx, selLayer: state.selLayer,
+      activeSlot: state.activeSlot, natalSet: state.natalSet, perRow: state.perRow
+    }));
+  }catch(err){}
+}
+
+function restoreState(){
+  var raw = null;
+  try{ raw = window.localStorage.getItem(STORE_KEY); }catch(err){ return false; }
+  if (!raw) return false;
+
+  var s;
+  try{ s = JSON.parse(raw); }catch(err){ return false; }
+  if (!s || !s.dt || !(s.dt.y >= 1901 && s.dt.y <= 2100) || !s.starts || s.starts.length !== 5) return false;
+  if (!s.modes || s.modes.length !== 5 || !s.visible || s.visible.length !== 5) return false;
+
+  state.starts = s.starts;
+  state.modes = s.modes;
+  state.visible = s.visible;
+  state.dt = s.dt;
+  state.idx = s.idx || state.starts[3];
+  state.selLayer = (typeof s.selLayer === "number") ? s.selLayer : 3;
+  state.activeSlot = (typeof s.activeSlot === "number") ? s.activeSlot : 2;
+  state.natalSet = !!s.natalSet;
+  state.perRow = s.perRow || state.perRow;
+
+  var p = computedPillars(state.dt.y, state.dt.m, state.dt.d, state.dt.hh, state.dt.mi);
+  renderTimeOut(p, state.dt.y, state.dt.m, state.dt.d, state.dt.hh, state.dt.mi);
+  updateAll();
+  syncInputs();
+  return true;
+}
+
+/* ---- 初始化 ---- */
+function initTime(){
+  fillStaticSelects();
+  applyPerRow();
+  if (restoreState()) return;
+
+  var n = new Date();
+  fillLunarMonths(n.getFullYear());
+  fillLunarDays(0, 1);
+  applyTime(n.getFullYear(), n.getMonth()+1, n.getDate(), n.getHours(), n.getMinutes());
+}
+
+/* SECTION: init */
+buildLayers();
+buildOverview();
+initTime();
+</script>
+<script>
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

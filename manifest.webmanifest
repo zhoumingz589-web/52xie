@@ -1,0 +1,16 @@
+{
+  "name": "六十甲子飞遁九宫",
+  "short_name": "飞遁九宫",
+  "description": "六十甲子按洛书数飞布九宫，本命年月日时五局同盘，附天乙贵人、禄马、岁天月德标注。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2ece1",
+  "theme_color": "#2c261c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
